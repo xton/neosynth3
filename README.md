@@ -46,9 +46,21 @@ groups: button pads joined inside the switch, and the USB-C shell on ground.
 The autorouter is very sensitive: small edits can turn a clean board into one with dozens of violations.
 Rerun every check after any change.
 
+## Fitting the Teensy
+
+The Teensy mounts on the back of the board, with its underside facing the board. It cannot sit flush: it has small
+parts and USB connector tabs underneath. Its USB data pads connect through two 0.8 mm holes in our board.
+
+1. Solder a thin wire (about 0.5 mm) to each of the two USB data pads under the Teensy, next to its USB connector.
+2. Fit the Teensy on header pins, which leave a gap, and thread the wires through the two holes.
+3. Solder the headers, then the wires, and trim them. Make sure the wires touch nothing else.
+
+The footprint was checked against [PJRC's dimension drawing and photo](https://www.pjrc.com/store/teensy41.html).
+Everything matches except the two USB holes, which sit about 0.2 mm further from the board edge than the pads. The wires
+absorb that. Correcting it in the source reroutes the board, and all 10 positions tried gave shorts or broken connections.
+
 ## Before ordering or powering up
 
-- Print the board 1:1 and test-fit the Teensy, especially the two USB data pads underneath it.
 - Upload the files in `docs/pcb/jlcpcb/`. `cpl.csv` has two hand corrections that a fresh tscircuit export loses:
   `J_HP` Y is 68.475 (not 69.100) and `LED_CHG` rotation is 180 (not 0).
 - Check every part JLCPCB matches, and the pin 1 and polarity marks in its placement preview.
