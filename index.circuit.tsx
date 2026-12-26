@@ -209,7 +209,7 @@ export default () => (
     <XT30PW_M30_G_Y {...at("J_BAT")} name="J_BAT" schSheetName="Power" schX={17} schY={7} doNotPlace
       schPinArrangement={{ leftSide: { pins: ["_POS", "_NEG"], direction: "top-to-bottom" }, rightSide: { pins: ["pin3", "pin4"], direction: "top-to-bottom" } }}
       connections={{ _POS: "net.BAT_RAW", _NEG: "net.GND" }} />
-    <fuse {...at("F_BAT")} name="F_BAT" currentRating="5A" voltageRating="24V" footprint="1206" schSheetName="Power" schX={13} schY={8.5} schRotation={270}
+    <fuse {...at("F_BAT")} name="F_BAT" supplierPartNumbers={{ jlcpcb: ["C57525"] }} currentRating="5A" voltageRating="32V" footprint="1206" schSheetName="Power" schX={13} schY={8.5} schRotation={270}
       connections={{ pin1: "net.VBAT", pin2: "net.BAT_RAW" }} />
     <MAX17048G_T10 {...at("U_FG")} name="U_FG" schSheetName="Power" schX={16} schY={2.5}
       schPinArrangement={{ leftSide: { pins: ["VDD", "CELL", "QSTRT", "CTG", "GND", "EP"], direction: "top-to-bottom" }, rightSide: { pins: ["SDA", "SCL", "N_ALRT"], direction: "top-to-bottom" } }}

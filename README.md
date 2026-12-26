@@ -49,7 +49,9 @@ Rerun every check after any change.
 ## Before ordering or powering up
 
 - Print the board 1:1 and test-fit the Teensy, especially the two USB data pads underneath it.
-- Confirm the rotation of `J_USB`, `J_HP`, `U_ESD` and `U_FG` in the JLCPCB preview.
+- Upload the files in `docs/pcb/jlcpcb/`. `cpl.csv` has two hand corrections that a fresh tscircuit export loses:
+  `J_HP` Y is 68.475 (not 69.100) and `LED_CHG` rotation is 180 (not 0).
+- Check every part JLCPCB matches, and the pin 1 and polarity marks in its placement preview.
 - Check XT30 polarity against the battery lead.
 - Match the OLED wires by signal name.
 - Close the A0 jumper on one Trellis tile. Never bridge SJ4 to VIN.
