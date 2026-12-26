@@ -2,6 +2,7 @@
   "name": "neosynth3",
   "version": "1.0.0",
   "description": "Teensy 4.1 groovebox PCB with an 8x4 NeoTrellis grid",
+  "license": "MIT",
   "main": "index.circuit.tsx",
   "keywords": [
     "tscircuit",

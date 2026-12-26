@@ -55,3 +55,7 @@ Rerun every check after any change.
 - Close the A0 jumper on one Trellis tile. Never bridge SJ4 to VIN.
 - Never connect the Teensy's own USB port while the synth is on.
 - The headphone jack sleeve is not ground. Never connect it to ground.
+
+## License
+
+[MIT](LICENSE)
