@@ -1,0 +1,84 @@
+# Design notes
+
+Why the board is the way it is, and what is left to do. Nothing here has been tested on hardware yet. Figures marked
+"calculated" come from datasheets, not measurements.
+
+## Goals
+
+- Compact, durable and reasonably loud, in a 3D-printed case.
+- An 8x4 grid from two NeoTrellis tiles soldered straight to the board edge, with the board as wide as the grid.
+- One exposed USB-C port for both charging and Teensy data.
+- Surface-mount parts assembled by JLCPCB on one side only; large and through-hole parts soldered by hand.
+
+## Speaker
+
+One mono 2" driver in its own sealed, printed cup (`case/speaker_cup.scad`).
+
+| Option | Low end (calculated) | Why not |
+|---|---|---|
+| **One Dayton DMA58 (chosen)** | about 255 Hz | |
+| Two DMA58s, stereo | about 255 Hz | Needs a taller case, for little stereo width at this spacing |
+| Two small enclosed speakers plus a 2.5" woofer | about 120 Hz | Third amp, a 0.3 litre sealed chamber and a case over 50 mm thick |
+
+- Headphones are still stereo. The speaker amp mixes left and right.
+- A separate cup means a leak only costs a reprint of the cup, not the case.
+- The first builds use the 8 ohm DMA58-8. The 4 ohm DMA58-4 has the same frame, screw holes and depth, so it is a
+  straight swap later. The 8 ohm version is about 4 dB quieter on this board.
+
+## Power
+
+- **Battery:** a protected Samsung 35E 18650 cell, rated for 8 A, with a protection circuit that cuts off at 10 A.
+  Peak draw is estimated at 5 A with bright LEDs and loud audio, more than the flat LiPo packs we looked at allow.
+- **No reverse-battery protection.** A cell put in backwards could destroy the board. This is the first thing to
+  improve in a second version.
+- **Charging:** about 0.9 A at most. Input current starts at a 500 mA USB limit, and firmware can raise it to about 1.3 A.
+- **On/off:** the slide switch enables both 5 V boosts. One feeds the Teensy, Trellis and OLED, the other the speaker amp.
+- **Power copper** is drawn by hand in `src/PowerCopper.tsx`, because the autorouter narrowed the battery path to
+  0.12 mm and the design checks did not notice.
+
+## Teensy and USB
+
+- USB data reaches the Teensy through the device pads on its underside, so its own USB port stays hidden in the case.
+- Keep the Teensy's VUSB-VIN link intact. We expect it needs that link to detect USB. The cost is that its own USB port must
+  never be plugged in while the synth is on.
+- The two USB holes are 0.22 mm further inboard than the pads (28.48 mm from the Teensy's centre, not 28.70). Ten corrected
+  positions all rerouted into shorts or breaks, so the offset stays and thin wires bridge it.
+
+## Controls and display
+
+- The encoders and buttons sit below the OLED, which leaves room beside it for the speaker.
+- The OLED uses SPI. Its 128x64 resolution matches the old synth, so menu layouts should carry over with a new driver.
+- `imports/` has the PEC11R-4015F encoder, which has no detents. Buy the detented PEC11R-4215F-S0024 instead.
+
+## Pin map for firmware
+
+`index.circuit.tsx` is the source of truth. The old synth ran on a NeoTrellis M4 (SAMD51), so its firmware needs porting.
+
+| Function | Teensy pins |
+|---|---|
+| I2S audio (amp and headphone codec share it) | MCLK 23, BCLK 21, LRCLK 20, data 7 |
+| I2C (Trellis tiles, SGTL5000, MAX17048) | SDA 18, SCL 19 |
+| Trellis interrupt (both tiles) | 22 |
+| OLED (SPI) | MOSI 11, SCK 13, CS 10, DC 8, RST 0 |
+| Encoder 1 | A 2, B 3, switch 4 |
+| Encoder 2 | A 5, B 6, switch 9 |
+| Buttons 1 to 4 | 24, 25, 26, 27 |
+| Speaker amp enable | 14 (low = muted) |
+| Headphone detect | 41 (3.3 V with no plug, 1.65 V or less with one) |
+| Fast charge | 15 (high raises the input limit) |
+| Charger power good, fuel gauge alert | 28, 29 (both active low) |
+| USB-C current sense (CC1, CC2) | 38, 39 (analog) |
+
+Things the firmware must do:
+
+- Enable pull-ups for the encoders and buttons. They switch to ground and the board has no pull-ups for them.
+- Limit LED brightness. All 32 LEDs at full white could draw nearly 2 A.
+- Mute the speaker when headphones are plugged in.
+- Turn on fast charge only when the CC voltages show that the source can supply it.
+
+## What is left
+
+1. Check the assembled boards before connecting a battery.
+2. Port the firmware.
+3. Design the main case, estimated at 130 x 135 x 45 mm. Measure the real OLED module first, since we found no drawing
+   of its mounting holes or connector.

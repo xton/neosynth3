@@ -3,7 +3,7 @@
 A battery-powered desktop synth board built around a Teensy 4.1 and an 8x4 NeoTrellis button grid.
 Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 
-> **Status: untested prototype.** The layout passes its design checks, but no board has been built yet
+> **Status: untested prototype.** The first boards have been ordered, but none has been built or tested yet
 > and the firmware has not been ported.
 
 ![PCB layout](docs/pcb/pcb.svg)
@@ -13,8 +13,8 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 - Teensy 4.1, soldered to the back of the board
 - Two Adafruit 3954 NeoTrellis tiles joined to the board edge
 - One USB-C port for charging and Teensy data
-- LiPo charging and power path (BQ24074), fuel gauge (MAX17048), two 5 V boosts (TPS61023)
-- Mono speaker: MAX98357A amp and a Dayton DMA58-4 in a printed sealed cup
+- Li-ion charging and power path (BQ24074), fuel gauge (MAX17048), two 5 V boosts (TPS61023)
+- Mono speaker: MAX98357A amp and a 2" Dayton DMA58 in a printed sealed cup
 - Stereo headphones: SGTL5000
 - 2.42" SPI OLED, two encoders, four buttons, slide power switch
 
@@ -27,6 +27,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 | `imports/` | Parts imported from JLCPCB |
 | `docs/schematic/` | Schematic sheets |
 | `docs/pcb/` | Last known-good routed board, with Gerbers, BOM and placement files |
+| `docs/design-notes.md` | Design decisions, Teensy pin map and what is left to do |
 | `case/` | Speaker cup (OpenSCAD and STL) |
 
 ## Build
@@ -46,6 +47,24 @@ groups: button pads joined inside the switch, and the USB-C shell on ground.
 The autorouter is very sensitive: small edits can turn a clean board into one with dozens of violations.
 Rerun every check after any change.
 
+## Parts to add by hand
+
+JLCPCB assembles the surface-mount parts. For each synth you also need:
+
+| Part | Qty | Notes |
+|---|---|---|
+| Teensy 4.1 | 1 | Plus header pins and two short thin wires |
+| Adafruit 3954 NeoTrellis tile | 2 | Plus a 4x4 silicone button pad for each |
+| Bourns PEC11R-4215F-S0024 encoder | 2 | With detents. The PEC11R-4015F in `imports/` has none |
+| Knob, 6 mm D-shaft | 2 | 18 mm wide or less, such as Davies 1231-M |
+| Waveshare 2.42" OLED module | 1 | SSD1309, SPI |
+| Dayton DMA58-8 speaker | 1 | Or the louder 4 ohm DMA58-4, which fits the same cup |
+| JST-PH 2-pin cable | 1 | For the speaker, such as Adafruit 261 |
+| Protected 18650 cell | 1 | Samsung 35E, rated for 8 A |
+| Keystone 1042P holder | 1 | Fits the longer protected cells. Wire it with about 18 AWG |
+| XT30PW-M30 connector | 1 | On the board |
+| XT30U-F connector | 1 | On the battery lead |
+
 ## Fitting the Teensy
 
 The Teensy mounts on the back of the board, with its underside facing the board. It cannot sit flush: it has small
@@ -64,7 +83,8 @@ absorb that. Correcting it in the source reroutes the board, and all 10 position
 - Upload the files in `docs/pcb/jlcpcb/`. `cpl.csv` has two hand corrections that a fresh tscircuit export loses:
   `J_HP` Y is 68.475 (not 69.100) and `LED_CHG` rotation is 180 (not 0).
 - Check every part JLCPCB matches, and the pin 1 and polarity marks in its placement preview.
-- Check XT30 polarity against the battery lead.
+- Check XT30 polarity against the battery lead with a meter, and mark + and - on the battery holder. The board has no
+  reverse-battery protection, so a backwards cell could destroy it.
 - Match the OLED wires by signal name.
 - Close the A0 jumper on one Trellis tile. Never bridge SJ4 to VIN.
 - Never connect the Teensy's own USB port while the synth is on.
