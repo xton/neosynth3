@@ -10,36 +10,57 @@ part "Speaker box" {
   let c = cos(base.tilt)
   let s = sin(base.tilt)
   let at = formula(y, z, is: [(y - base.board_y) * c + (z - base.board_z) * s, (z - base.board_z) * c - (y - base.board_y) * s])
-  let mid_y = 44 mm
+  let mid_y = base.speaker_v
+  let back = base.tower_back - 3.5 mm
   let hole_r = 25.3 mm
   let seat_w = base.rise - 8.9 mm
   // Follows the tower's front wall, 0.6 mm inside it
   let foot = at(2 mm, base.floor_t + base.tile_room + 8.2 mm)
   let lean = base.tilt + 6 deg
   let front = formula(w, inset, is: foot[0] + (3 mm + inset) / cos(lean) + (w - foot[1]) * tan(lean))
+  // The scoop beside the left knob: a hollow curve that runs smoothly into a rounded corner round the speaker's frame
+  let turn_in = [-9 mm, base.speaker_v - 23 mm]
+  let turn_out = [base.scoop_x + base.scoop_r, turn_in[1] - sqrt((base.scoop_r + 8.4 mm) * (base.scoop_r + 8.4 mm) - (turn_in[0] - base.scoop_x - base.scoop_r) * (turn_in[0] - base.scoop_x - base.scoop_r))]
+  let toward = [(turn_in[0] - turn_out[0]) / (base.scoop_r + 8.4 mm), (turn_in[1] - turn_out[1]) / (base.scoop_r + 8.4 mm)]
+  // Where the two curves meet, d inside the tower's outer face
+  let swap = formula(d, is: [turn_out[0] + (base.scoop_r + d) * toward[0], turn_out[1] + (base.scoop_r + d) * toward[1]])
   let floor_z = base.floor_t + 0.8 mm
   let floor_w = formula(v, z, is: (z - base.board_z - v * s) / c)
   let step_v = formula(y, w, is: (y - base.board_y + w * s) / c)
   // rough: 13 mm leaves about 4 mm above the speaker plug, for its wires to bend
   let over_amp = 13 mm
-  let over_cell = -8.4 mm
+  let over_cell = -8.8 mm
+  // why: 2 mm here, so the speaker can sit lower and still keep the air gap behind its magnet
+  let wall_cell = 2 mm
+  // Down the inside of the case's back, 0.7 mm clear of it
+  let back_y = base.back_y - 3.4 mm
+  let back_w = formula(v, y, is: (base.board_y + v * c - y) / s)
   let step_y = 57.6 mm
-  sketch side on yz(-60.5 mm) { side = polygon([[front(over_amp, 0) + 1.6 mm, over_amp], [front(over_amp + 1.6 mm, 0), over_amp + 1.6 mm], [front(seat_w, 0), seat_w], [75.5 mm, seat_w], [75.5 mm, -15.2 mm], [65.7 mm, over_cell], [step_v(step_y, over_cell), over_cell], at(step_y, floor_z), [10.3 mm, floor_w(10.3 mm, floor_z)], [10.3 mm, over_amp]]) }
+  sketch side on yz(-60.5 mm) { side = polygon([[front(over_amp, 0) + 1.6 mm, over_amp], [front(over_amp + 1.6 mm, 0), over_amp + 1.6 mm], [front(seat_w, 0), seat_w], [back, seat_w], [back, back_w(back, back_y)], [76.6 mm, back_w(76.6 mm, back_y)], [73.8 mm, -15.2 mm], [65.7 mm, over_cell], [step_v(step_y, over_cell), over_cell], at(step_y, floor_z), [10.3 mm, floor_w(10.3 mm, floor_z)], [10.3 mm, over_amp]]) }
   body = extrude(side, 57 mm)
   // Air space
   let roof = seat_w - 4 mm
   let floor_in = floor_z + wall
   let in_y = step_y - wall
   let hole_v = mid_y - hole_r
-  sketch air_side on yz(-3.5 mm - wall) { air = polygon([[front(over_amp + wall, wall), over_amp + wall], [front(roof - 3 mm, wall), roof - 3 mm], [hole_v, roof], [75.5 mm - wall, roof], [75.5 mm - wall, -12 mm + wall * 0.4], [65.7 mm + wall * 0.32, over_cell + wall], [step_v(in_y, over_cell + wall), over_cell + wall], at(in_y, floor_in), [10.3 mm + wall, floor_w(10.3 mm + wall, floor_in)], [10.3 mm + wall, over_amp + wall]]) }
+  sketch air_side on yz(-3.5 mm - wall) { air = polygon([[front(over_amp + wall, wall), over_amp + wall], [front(roof - 3 mm, wall), roof - 3 mm], [hole_v, roof], [back - wall, roof], [back - wall, back_w(back - wall, back_y - wall)], [75.8 mm, back_w(75.8 mm, back_y - wall)], [72.6 mm, -12.2 mm], [66.4 mm, over_cell + wall_cell], [step_v(in_y, over_cell + wall_cell), over_cell + wall_cell], at(in_y, floor_in), [10.3 mm + wall, floor_w(10.3 mm + wall, floor_in)], [10.3 mm + wall, over_amp + wall]]) }
   air = cut(air_side, depth: 57 mm - 2 * wall)
+  // The scoop's wall, following the tower's
+  sketch fill_plan on xy(seat_w) { fill = path([base.scoop_x - 5.5 mm, -5 mm], line([base.scoop_x - 5.5 mm, turn_out[1]]), arc(swap(5.5 mm), center: turn_out, way: cw), arc([-0.6 mm - 5.5 mm, turn_in[1]], center: turn_in, way: ccw), line([-3.5 mm, turn_in[1]]), line([-3.5 mm, -5 mm])) }
+  fill = extrude(fill_plan, seat_w + 25 mm, down: true)
   // Corners set in at the back, for the tower's two screw tongues
-  sketch corner_l on yz(-60.5 mm) { fill = polygon([[69.7 mm, seat_w], [75.5 mm, seat_w], [75.5 mm, -14.2 mm], [69.7 mm, -10.2 mm]]) }
+  sketch corner_l on yz(-60.5 mm) { fill = polygon([[back - 5.8 mm, seat_w], [back, seat_w], [back, -20 mm], [back - 5.8 mm, -20 mm]]) }
   fill_l = extrude(corner_l, 12 mm)
-  sketch corner_r on yz(-15.7 mm) { fill = polygon([[69.7 mm, seat_w], [75.5 mm, seat_w], [75.5 mm, -14.2 mm], [69.7 mm, -10.2 mm]]) }
-  fill_r = extrude(corner_r, 12.2 mm)
-  sketch notch_plan on xy(50 mm) { notches = rect(9.4 mm, 10 mm, center: [-55.8 mm, 77.3 mm]) + rect(9.6 mm, 10 mm, center: [-8.3 mm, 77.3 mm]) }
+  sketch corner_r on yz(-21.2 mm) { fill = polygon([[back - 5.8 mm, seat_w], [back, seat_w], [back, -20 mm], [back - 5.8 mm, -20 mm]]) }
+  fill_r = extrude(corner_r, 17.7 mm)
+  outside = cut(side, outside: true)
+  sketch notch_plan on xy(50 mm) { notches = rect(9.4 mm, 10 mm, center: [-55.8 mm, back + 1.8 mm]) + rect(9.8 mm, 10 mm, center: [-13.5 mm, back + 1.8 mm]) }
   notches = cut(notch_plan, depth: 90 mm)
+  sketch scoop_plan on xy(50 mm) {
+    scoop = path([base.scoop_x - 2.9 mm, -30 mm], line([base.scoop_x - 2.9 mm, turn_out[1]]), arc(swap(2.9 mm), center: turn_out, way: cw), arc([-0.6 mm - 2.9 mm, turn_in[1]], center: turn_in, way: ccw), line([20 mm, turn_in[1]]), line([20 mm, -30 mm]))
+    turn = rect(6 mm, 6 mm, center: [-5.6 mm, 82 mm]) - circle(r: 5.1 mm, center: [-8.6 mm, 79 mm])
+  }
+  scoop = cut(scoop_plan, depth: 90 mm)
   sketch hole_plan on xy(seat_w) { opening = circle(r: hole_r, center: [-32 mm, mid_y]) }
   cutout = cut(hole_plan, depth: 4.5 mm)
   // Four holes for the speaker's M3 screws, and one for its wires, sealed with glue
@@ -52,5 +73,5 @@ part "Speaker box" {
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame seat = place(origin: [-32 mm, mid_y, seat_w], z: [0, 0, 1], x: [1, 0, 0])
   // why: on its side it needs almost no supports. The upper side bridges 52 mm, where a little sag inside does no harm
-  frame print_bed = place(origin: [-3.5 mm, 40 mm, 5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(origin: [-60.5 mm, 40 mm, 5 mm], z: [-1, 0, 0], x: [0, -1, 0])
 }

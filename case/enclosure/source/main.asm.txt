@@ -32,7 +32,7 @@ assembly "Neosynth3 case" {
 
   use front_screws = part("screw.part", length: 8 mm, copies: 3)
   use post_screws = part("screw.part", length: 12 mm, copies: 2)
-  use tower_posts = part("screw.part", length: 12 mm, copies: 2)
+  use tower_posts = part("screw.part", length: 16 mm, copies: 2)
   use board_screws = part("screw.part", length: 8 mm, copies: 3)
   use board_left_screw = part("screw.part", length: 6 mm)
   use tower_screws = part("screw.part", length: 5 mm, copies: 2)

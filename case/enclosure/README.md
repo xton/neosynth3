@@ -1,7 +1,7 @@
 # Enclosure
 
 A low keypad with the controls, display and speaker tilted 25 degrees behind it, and the battery under the raised end.
-About 127 x 156 x 71 mm. **Untested first version:** nothing has been printed, and several part sizes are guesses.
+About 127 x 156 x 74 mm. **Untested first version:** nothing has been printed, and several part sizes are guesses.
 All figures here are calculated.
 
 ## Print
@@ -18,7 +18,7 @@ All figures here are calculated.
 | `knob.stl` | 2 |
 
 Files are already turned for printing. The base is 156 mm long and needs one small patch of support. The speaker cup
-prints on its side and bridges 52 mm. Use PETG, not PLA, which softens in a hot car. A V-0 flame-rated filament is
+prints on its left side and needs almost no support. Use PETG, not PLA, which softens in a hot car. A V-0 flame-rated filament is
 better for the base and door.
 
 `source/` is the editable model in Partdown, the text format of Claude's 3D Builds.
@@ -34,7 +34,7 @@ better for the base and door.
 
 ## Hardware
 
-- M2.5 self-tapping screws for plastic: 4 of 12 mm, 8 of 8 mm, 1 of 6 mm, 2 of 5 mm
+- M2.5 self-tapping screws for plastic: 2 of 16 mm (front of the tower), 2 of 12 mm, 8 of 8 mm, 1 of 6 mm, 2 of 5 mm
 - M3 x 8 self-tapping, 2, for the ends of the battery door. **No longer:** the battery lead passes just above the tips
 - M3 screws, 4, for the speaker, and 4 rubber feet
 - Keystone 1042P (not the plain 1042), Littelfuse 0251007.MXL fuse, Semitec 103AT-2 sensor
@@ -60,7 +60,10 @@ Board and panel, speaker cup, tower, Trellis tiles and pads, key deck, then the 
 
 ## Known limits
 
-- The left knob is about 7.6 mm from the tower, too close for fingers on that side.
+- The tower's corner is scooped for 21 mm of finger room left of the left knob. The tightest spot is 11.6 mm, diagonally
+  behind it. SW1 is still only 4.6 mm from the tower.
+- The USB-C plug sits beside the case's back corner. One wider than about 12 mm may rub.
+- There is only 2.7 mm of air behind the speaker's magnet, where it passes over the battery.
 - The speaker points mostly upwards (65 degrees above level). This was chosen to match the controls.
 - There is no hole for the Teensy's program button.
 - The charger chip is rated for 4.5 A from the battery, and peak draw is estimated at 5 A. Firmware must limit LED

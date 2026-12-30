@@ -17,7 +17,14 @@ part "Speaker tower" {
   let at = formula(y, z, is: [(y - base.board_y) * c + (z - base.board_z) * s, (z - base.board_z) * c - (y - base.board_y) * s])
   let deck_top = base.floor_t + base.tile_room + 1.6 mm + 6.6 mm
   let top = base.rise
-  let mid_y = 44 mm
+  let mid_y = base.speaker_v
+  let back = base.tower_back
+  // The scoop beside the left knob: a hollow curve that runs smoothly into a rounded corner round the speaker's frame
+  let turn_in = [-9 mm, base.speaker_v - 23 mm]
+  let turn_out = [base.scoop_x + base.scoop_r, turn_in[1] - sqrt((base.scoop_r + 8.4 mm) * (base.scoop_r + 8.4 mm) - (turn_in[0] - base.scoop_x - base.scoop_r) * (turn_in[0] - base.scoop_x - base.scoop_r))]
+  let toward = [(turn_in[0] - turn_out[0]) / (base.scoop_r + 8.4 mm), (turn_in[1] - turn_out[1]) / (base.scoop_r + 8.4 mm)]
+  // Where the two curves meet, d inside the tower's outer face
+  let swap = formula(d, is: [turn_out[0] + (base.scoop_r + d) * toward[0], turn_out[1] + (base.scoop_r + d) * toward[1]])
   // The front wall's line, from the key deck up to a level w above the board
   let foot = at(2 mm, deck_top)
   let lean = base.tilt + front_lean
@@ -29,32 +36,44 @@ part "Speaker tower" {
   let bend_in = [bend[0] + share * (cos(lean) + cos(55 deg)), bend[1] - share * (sin(lean) + sin(55 deg))]
 
   // Raised copy of the control panel, open below
-  sketch side on yz(-63.4 mm) { block = polygon([[up(2 mm), 2 mm], [79 mm, 2 mm], [79 mm, top], brow, bend], corner: [0, 0, 1.5 mm, soft, soft]) }
+  sketch side on yz(-63.4 mm) { block = polygon([[up(2 mm), 2 mm], [back, 2 mm], [back, top], brow, bend], corner: [0, 0, 1.5 mm, soft, soft]) }
   body = extrude(side, 62.8 mm)
-  soft_sides = chamfer(edges(body.side(block.edge[2]), body.start + body.end), 1.2 mm)
-  sketch room_side on yz(-3.1 mm) { room = polygon([[up(-2 mm) + wall / cos(lean), -2 mm], [79 mm - wall, -2 mm], [79 mm - wall, top - wall], [brow[0] + wall * tan((90 deg - 55 deg) / 2), top - wall], bend_in]) }
+  sketch room_side on yz(-3.1 mm) { room = polygon([[up(-2 mm) + wall / cos(lean), -2 mm], [back - wall, -2 mm], [back - wall, top - wall], [brow[0] + wall * tan((90 deg - 55 deg) / 2), top - wall], bend_in]) }
   room = cut(room_side, depth: 57.8 mm)
+  // The wall round the scoop and round the back corner, then the scoop itself
+  let turn_r = back - 79 mm
+  sketch fill_plan on xy(top) {
+    front_fill = path([base.scoop_x - 2.5 mm, -5 mm], line([base.scoop_x - 2.5 mm, turn_out[1]]), arc(swap(2.5 mm), center: turn_out, way: cw), arc([-0.6 mm - 2.5 mm, turn_in[1]], center: turn_in, way: ccw), line([-0.6 mm, turn_in[1]]), line([-0.6 mm, -5 mm]))
+    back_fill = rect(turn_r, turn_r, center: [-0.6 mm - turn_r / 2, 79 mm + turn_r / 2]) - circle(r: turn_r - 2.5 mm, center: [-0.6 mm - turn_r, 79 mm])
+  }
+  fill = extrude(fill_plan, top - 13 mm, down: true)
+  front_trim = cut(side, outside: true)
+  sketch scoop_plan on xy(top) {
+    scoop = path([base.scoop_x - 0 mm, -30 mm], line([base.scoop_x - 0 mm, turn_out[1]]), arc(swap(0 mm), center: turn_out, way: cw), arc([-0.6 mm - 0 mm, turn_in[1]], center: turn_in, way: ccw), line([20 mm, turn_in[1]]), line([20 mm, -30 mm]))
+    turn = rect(turn_r + 1 mm, turn_r + 1 mm, center: [-0.1 mm - turn_r / 2, 79.5 mm + turn_r / 2]) - circle(r: turn_r, center: [-0.6 mm - turn_r, 79 mm]) - rect(turn_r, 40 mm, center: [-0.6 mm - turn_r * 1.5, 79 mm])
+  }
+  scoop = cut(scoop_plan, depth: 60 mm)
+  soft_sides = chamfer(edges(body.side(block.edge[2]), body.start + body.end + scoop.walls), 1.2 mm)
   // Trim to the key deck, the base's rim and, on the right, the panel's face
   let rim_v = (4.4 mm - base.board_y + 10 mm * s) / c
-  sketch trim_plan on yz(5 mm) { off = polygon([at(-20 mm, deck_top), at(4.4 mm, deck_top), [rim_v, 10 mm], [76.2 mm, 10 mm], [76.2 mm, 13 mm], [90 mm, 13 mm], [90 mm, -30 mm], at(-20 mm, -20 mm)]) }
+  sketch trim_plan on yz(5 mm) { off = polygon([at(-20 mm, deck_top), at(4.4 mm, deck_top), [rim_v, 10 mm], [back - 2.8 mm, 10 mm], [back - 2.8 mm, 13 mm], [98 mm, 13 mm], [98 mm, -30 mm], at(-20 mm, -20 mm)]) }
   trim = cut(trim_plan, depth: 100 mm)
-  sketch side_trim_plan on yz(5 mm) { off = polygon([[-20 mm, 13 mm], [90 mm, 13 mm], [90 mm, -30 mm], [-20 mm, -30 mm]]) }
-  side_trim = cut(side_trim_plan, depth: 8.1 mm)
+  // Two short bosses that stand on the base's posts, with a screw up into each
+  frame posts_foot = place(origin: [0, at(5.2 mm, 13.4 mm)[0], at(5.2 mm, 13.4 mm)[1]], z: [0, s, c], x: [1, 0, 0])
+  sketch post_plan on posts_foot { posts = repeat(circle(d: 5.2 mm), at: [[-56 mm, 0], [-21 mm, 0]]) }
+  posts = extrude(post_plan, 5 mm)
+  sketch post_hole_plan on posts_foot { holes = repeat(circle(d: 2.1 mm), at: [[-56 mm, 0], [-21 mm, 0]]) }
+  sketch side_trim_plan on xy(13 mm) { off = path([base.scoop_x - 2.8 mm, -30 mm], line([base.scoop_x - 2.8 mm, turn_out[1]]), arc(swap(2.8 mm), center: turn_out, way: cw), arc([-0.6 mm - 2.8 mm, turn_in[1]], center: turn_in, way: ccw), line([-3.4 mm, 98 mm]), line([20 mm, 98 mm]), line([20 mm, -30 mm])) }
+  side_trim = cut(side_trim_plan, depth: 60 mm)
 
-  // Two posts to the floor behind the keys, with a screw up into each
-  frame posts_foot = place(origin: [0, at(5.2 mm, 4.4 mm)[0], at(5.2 mm, 4.4 mm)[1]], z: [0, s, c], x: [1, 0, 0])
-  sketch post_plan on posts_foot { posts = repeat(circle(d: 5.6 mm), at: [[-56 mm, 0], [-12 mm, 0]]) }
-  posts = extrude(post_plan, 12.4 mm)
-  frame posts_top = place(origin: [0, at(5.2 mm, 14.5 mm)[0], at(5.2 mm, 14.5 mm)[1]], z: [0, s, c], x: [1, 0, 0])
-  sketch post_hole_plan on posts_top { holes = repeat(circle(d: 2.1 mm), at: [[-56 mm, 0], [-12 mm, 0]]) }
-  post_holes = cut(post_hole_plan, depth: 13 mm)
+  post_holes = cut(post_hole_plan, depth: 11 mm, both: true)
   // Two tongues inside the base's back, with a screw from behind into each
-  sketch tongue_side on yz(-60.5 mm) { tongue = polygon([[72.7 mm, 2 mm], [76 mm, 2 mm], [76 mm, 13.2 mm], [77 mm, 13.2 mm], [77 mm, 26 mm], [72.7 mm, 21.7 mm]]) }
+  sketch tongue_side on yz(-60.5 mm) { tongue = polygon([[back - 6.3 mm, 2 mm], [back - 3 mm, 2 mm], [back - 3 mm, 13.2 mm], [back - 2 mm, 13.2 mm], [back - 2 mm, 26 mm], [back - 6.3 mm, 21.7 mm]]) }
   tongue_l = extrude(tongue_side, 9 mm)
-  sketch tongue_side_r on yz(-12.4 mm) { tongue = polygon([[72.7 mm, 2 mm], [76 mm, 2 mm], [76 mm, 13.2 mm], [77 mm, 13.2 mm], [77 mm, 26 mm], [72.7 mm, 21.7 mm]]) }
+  sketch tongue_side_r on yz(-18 mm) { tongue = polygon([[back - 6.3 mm, 2 mm], [back - 3 mm, 2 mm], [back - 3 mm, 13.2 mm], [back - 2 mm, 13.2 mm], [back - 2 mm, 26 mm], [back - 6.3 mm, 21.7 mm]]) }
   tongue_r = extrude(tongue_side_r, 8.8 mm)
-  frame behind = place(origin: [0, 76 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
-  sketch tongue_hole_plan on behind { holes = repeat(circle(d: 2.1 mm), at: [[56 mm, 6.5 mm], [8 mm, 6.5 mm]]) }
+  frame behind = place(origin: [0, back - 3 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch tongue_hole_plan on behind { holes = repeat(circle(d: 2.1 mm), at: [[56 mm, 6.5 mm], [13.6 mm, 6.5 mm]]) }
   tongue_holes = cut(tongue_hole_plan, depth: 5 mm)
 
   // Strips that foam tape sits on, pressing the speaker's frame at each side

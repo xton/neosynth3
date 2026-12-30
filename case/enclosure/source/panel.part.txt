@@ -27,21 +27,31 @@ part "Control panel" {
   let out = formula(y, z, is: (z - base.board_z) * c - (y - base.board_y) * s)
   let deck_top = base.floor_t + base.tile_room + 1.6 mm + 6.5 mm
 
-  // One plate beside the speaker tower, with a back edge that hooks into the base
+  // The scoop beside the left knob: a hollow curve that runs smoothly into a rounded corner round the speaker's frame
+  let turn_in = [-9 mm, base.speaker_v - 23 mm]
+  let turn_out = [base.scoop_x + base.scoop_r, turn_in[1] - sqrt((base.scoop_r + 8.4 mm) * (base.scoop_r + 8.4 mm) - (turn_in[0] - base.scoop_x - base.scoop_r) * (turn_in[0] - base.scoop_x - base.scoop_r))]
+  let toward = [(turn_in[0] - turn_out[0]) / (base.scoop_r + 8.4 mm), (turn_in[1] - turn_out[1]) / (base.scoop_r + 8.4 mm)]
+  // Where the two curves meet, d inside the tower's outer face
+  let swap = formula(d, is: [turn_out[0] + (base.scoop_r + d) * toward[0], turn_out[1] + (base.scoop_r + d) * toward[1]])
+  // One plate beside the speaker tower and on into its scoop, under the tower's wall, with a back edge that hooks into the base
   sketch plan on xy(gap) {
-    main = polygon([[-3.1 mm, -1.3 mm], [63.4 mm, -1.3 mm], [63.4 mm, 76 mm], [-3.1 mm, 76 mm]])
+    main = path([base.scoop_x - 2.5 mm, -1.3 mm], line([base.scoop_x - 2.5 mm, turn_out[1]]), arc(swap(2.5 mm), center: turn_out, way: cw), arc([-0.6 mm - 2.5 mm, turn_in[1]], center: turn_in, way: ccw), line([-3.1 mm, 76 mm]), line([63.4 mm, 76 mm]), line([63.4 mm, -1.3 mm]))
   }
   plate = extrude(plan, thick)
   sketch hook_plan on xy(gap + 0.4 mm) { hook = rect(52 mm, 2.8 mm, center: [30 mm, 76.4 mm]) }
   hook = extrude(hook_plan, 1.3 mm)
   // Short front edge, upright, straight down to the key deck
   let edge_y = base.board_y - 1.3 mm * c - (gap + thick) * s
-  sketch skirt_plan on yz(-3.1 mm) { skirt = polygon([[along(edge_y, deck_top + 0.1 mm), out(edge_y, deck_top + 0.1 mm)], [along(edge_y + 2.4 mm, deck_top + 0.1 mm), out(edge_y + 2.4 mm, deck_top + 0.1 mm)], [along(edge_y + 2.4 mm, deck_top + 3.6 mm), out(edge_y + 2.4 mm, deck_top + 3.6 mm)], [-1.3 mm, gap + thick]]) }
-  skirt = extrude(skirt_plan, 66.5 mm)
+  sketch skirt_plan on yz(base.scoop_x - 2.5 mm) { skirt = polygon([[along(edge_y, deck_top + 0.1 mm), out(edge_y, deck_top + 0.1 mm)], [along(edge_y + 2.4 mm, deck_top + 0.1 mm), out(edge_y + 2.4 mm, deck_top + 0.1 mm)], [along(edge_y + 2.4 mm, deck_top + 3.6 mm), out(edge_y + 2.4 mm, deck_top + 3.6 mm)], [-1.3 mm, gap + thick]]) }
+  skirt = extrude(skirt_plan, 63.4 mm + 2.5 mm - base.scoop_x)
   // Two upright posts to the floor, so leaning on the front edge goes straight to the desk
   frame posts_foot = place(origin: [0, along(5.2 mm, 4.4 mm), out(5.2 mm, 4.4 mm)], z: [0, s, c], x: [1, 0, 0])
   sketch foot_plan on posts_foot { feet = repeat(circle(d: 5.6 mm), at: [[0, 0], [56 mm, 0]]) }
   feet = extrude(foot_plan, 12.4 mm)
+
+  // A third post, without a screw, under the part that runs into the tower's scoop
+  sketch rest_plan on posts_foot { rest = circle(d: 6 mm, center: [-12 mm, 0]) }
+  rest_post = extrude(rest_plan, 12.4 mm)
 
   // Sleeves that keep the caps upright
   sketch sleeve_plan on xy(gap + 0.5 mm) { sleeves = repeat(rect(hole_w + 2.4 mm, lug_l + 2 * clear + 2.4 mm, corner: 1.5 mm), at: caps_at) }

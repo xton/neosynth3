@@ -15,7 +15,12 @@ part "Base tray" {
   param board_z = 6.2 mm in 6..8 mm "Main board above the desk side, at the front"
   param back_y = 88 mm in 88..92 mm "Back of the case"
   // why: the user wants the speaker's face parallel to the controls and just above them. This is as low as the speaker and its air allow
-  param rise = 34 mm in 33..42 mm "Speaker face above the main board"
+  param rise = 33 mm in 33..42 mm "Speaker face above the main board"
+  // why: the user wanted more room for fingers beside the left knob, so the speaker sits 8 mm further back and the tower's front corner is scooped out
+  param speaker_v = 52 mm in 50..52 mm "Speaker centre, front to back"
+  param scoop_x = -16 mm in -17..-14 mm "Scoop's left edge"
+  param scoop_r = 14 mm in 10..15 mm "Scoop's radius"
+  param tower_back = 87 mm in 86..87 mm "Tower's back, along the board"
   let c = cos(tilt)
   let s = sin(tilt)
   let tile_z = floor_t + tile_room + 1.6 mm
@@ -35,6 +40,21 @@ part "Base tray" {
   // Hollow
   sketch hollow_plan on yz(60.7 mm) { hollow = polygon([[-60.7 mm, floor_t], [back_y - 2.7 mm, floor_t], meet(76.3 mm, back_y - 2.7 mm), on_board(76.3 mm, 40 mm), [-60.7 mm, 90 mm]]) }
   hollow = cut(hollow_plan, depth: 121.4 mm)
+  // Behind the speaker the back stands 8 mm further out, above the same footprint, with a rounded corner beside the USB plug
+  sketch bay_side on yz(-63.4 mm) { bay = polygon([meet(77 mm, back_y), meet(tower_back, back_y), on_board(tower_back, 13 mm), on_board(77 mm, 13 mm)]) }
+  bay = extrude(bay_side, 62.8 mm)
+  sketch bay_room_side on yz(-3.3 mm) { room = polygon([meet(76 mm, back_y - 2.7 mm), meet(tower_back - 2.7 mm, back_y - 2.7 mm), on_board(tower_back - 2.7 mm, 40 mm), on_board(76 mm, 40 mm)]) }
+  bay_room = cut(bay_room_side, depth: 57.4 mm)
+  // Rim for the tower's left wall
+  sketch bay_rim_side on yz(-60.7 mm) { rim = polygon([on_board(70 mm, 10 mm), on_board(tower_back - 2.7 mm, 10 mm), on_board(tower_back - 2.7 mm, 20 mm), on_board(70 mm, 20 mm)]) }
+  bay_rim = cut(bay_rim_side, depth: 6 mm)
+  let turn_r = tower_back - 79 mm
+  frame bay_top = place(origin: [0, on_board(0, 13 mm)[0], on_board(0, 13 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  sketch bay_fill_plan on bay_top { fill = rect(turn_r, turn_r, center: [-0.6 mm - turn_r / 2, 79 mm + turn_r / 2]) - circle(r: turn_r - 2.7 mm, center: [-0.6 mm - turn_r, 79 mm]) }
+  bay_fill = extrude(bay_fill_plan, 30 mm, down: true)
+  sketch bay_turn_plan on bay_top { off = rect(turn_r + 1 mm, turn_r + 1 mm, center: [-0.6 mm - turn_r / 2 + 0.5 mm, 79 mm + turn_r / 2 + 0.5 mm]) - circle(r: turn_r, center: [-0.6 mm - turn_r, 79 mm]) - rect(turn_r, 40 mm, center: [-0.6 mm - turn_r * 1.5, 79 mm]) }
+  bay_turn = cut(bay_turn_plan, depth: 40 mm)
+  bay_corners = cut(corner_plan, outside: true)
   // Ribs under the key tiles, so hard playing doesn't bend them, and low stops behind them
   sketch rib_plan on xy {
     side_ribs = repeat(rect(3 mm, 8 mm), at: [[-60 mm, -52 mm], [-60 mm, -30 mm], [60 mm, -30 mm], [60 mm, -52 mm]])
@@ -102,10 +122,18 @@ part "Base tray" {
   sketch pocket_plan on xy(deck_rim) { pockets = repeat(rect(9.6 mm, 5.2 mm, corner: 0.8 mm), at: front_pts) }
   front_pockets = cut(pocket_plan, depth: 3.5 mm)
   // Pads and screws under the front posts of the tower and the panel
-  let post_pts = [[-56 mm, 5.2 mm], [-12 mm, 5.2 mm], [0, 5.2 mm], [56 mm, 5.2 mm]]
-  sketch pad_plan on xy { pads = repeat(circle(d: 7 mm), at: post_pts) }
+  let post_pts = [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm], [0, 5.2 mm], [56 mm, 5.2 mm]]
+  sketch pad_plan on xy { pads = repeat(circle(d: 7 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
   pads = extrude(pad_plan, 4.2 mm)
-  sketch hole_plan on xy(deck_rim) { holes = repeat(circle(d: 2.8 mm), at: front_pts) + repeat(circle(d: 2.8 mm), at: post_pts) }
+  sketch rest_pad_plan on xy { pad = circle(d: 7 mm, center: [-12 mm, 5.2 mm])
+    collars = circle(d: 7 mm, center: [-20.4 mm, 5.2 mm]) + circle(d: 7 mm, center: [-56 mm, 5.2 mm]) }
+  rest_pad = extrude(rest_pad_plan, 4.4 mm)
+  // why: the tower's own posts would catch the key deck as it slides on square to the panel, so these stand on the base
+  sketch tall_plan on xy { posts = repeat(circle(d: 5.6 mm), at: [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm]]) }
+  tall_posts = extrude(tall_plan, 13.3 mm)
+  sketch tall_hole_plan on xy(14 mm) { holes = repeat(circle(d: 2.8 mm), at: [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm]]) }
+  tall_holes = cut(tall_hole_plan, depth: 20 mm)
+  sketch hole_plan on xy(deck_rim) { holes = repeat(circle(d: 2.8 mm), at: front_pts) + repeat(circle(d: 2.8 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
   screw_holes = cut(hole_plan, depth: 30 mm)
   sketch head_plan on xy(2 mm) { heads = repeat(circle(d: 5.2 mm), at: front_pts) + repeat(circle(d: 5.2 mm), at: post_pts) }
   screw_heads = cut(head_plan, depth: 30 mm)
@@ -128,9 +156,10 @@ part "Base tray" {
   sketch scoop_plan on rear { scoop = rect(14 mm, 9 mm, center: [-40 mm, 0.9 mm], corner: 3 mm) }
   scoop = cut(scoop_plan, depth: 1.4 mm, draft: 45 deg)
   // Two screws from behind that hold the speaker tower
-  sketch tower_hole_plan on rear { holes = repeat(circle(d: 2.8 mm), at: [[56 mm, 6.5 mm], [8 mm, 6.5 mm]]) }
+  frame rear_bay = place(origin: [0, on_board(tower_back, 0)[0], on_board(tower_back, 0)[1]], z: [0, c, s], x: [-1, 0, 0])
+  sketch tower_hole_plan on rear_bay { holes = repeat(circle(d: 2.8 mm), at: [[56 mm, 6.5 mm], [13.6 mm, 6.5 mm]]) }
   tower_holes = cut(tower_hole_plan, depth: 3.5 mm)
-  sketch tower_head_plan on rear { heads = repeat(circle(d: 5.2 mm), at: [[56 mm, 6.5 mm], [8 mm, 6.5 mm]]) }
+  sketch tower_head_plan on rear_bay { heads = repeat(circle(d: 5.2 mm), at: [[56 mm, 6.5 mm], [13.6 mm, 6.5 mm]]) }
   tower_heads = cut(tower_head_plan, depth: 0.9 mm)
   // Air for the electronics, and a way out for gas if the cell ever vents
   sketch vent_plan on xy(5 mm) { slots = repeat(slot(from: [0, 41 mm], to: [0, 52 mm], width: 2.2 mm), at: row(from: [14 mm, 0], to: [50 mm, 0], count: 7)) }
@@ -155,10 +184,10 @@ part "Base tray" {
   frame front_1 = place(origin: [0, -64.4 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame front_2 = place(origin: [45 mm, -64.4 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame post_0 = place(origin: [-56 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame post_3 = place(origin: [-12 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame post_3 = place(origin: [-21 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame board_left = place(origin: [-55 mm, on_board(5 mm, 0)[0], on_board(5 mm, 0)[1]], z: [0, s, -c], x: [1, 0, 0])
-  frame back_l = place(origin: [-56 mm, on_board(78.1 mm, 6.5 mm)[0], on_board(78.1 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
-  frame back_r = place(origin: [-8 mm, on_board(78.1 mm, 6.5 mm)[0], on_board(78.1 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
+  frame back_l = place(origin: [-56 mm, on_board(tower_back - 0.9 mm, 6.5 mm)[0], on_board(tower_back - 0.9 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
+  frame back_r = place(origin: [-13.6 mm, on_board(tower_back - 0.9 mm, 6.5 mm)[0], on_board(tower_back - 0.9 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
   frame post_1 = place(origin: [0, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame post_2 = place(origin: [56 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
 }
