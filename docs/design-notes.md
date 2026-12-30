@@ -47,6 +47,8 @@ One mono 2" driver in its own sealed, printed cup (`case/speaker_cup.scad`).
 ## Controls and display
 
 - The encoders and buttons sit below the OLED, which leaves room beside it for the speaker.
+- SW1 to SW4 are only 1.5 mm tall, so captive printed caps reach them through the panel. Long sleeves keep the caps
+  straight without tight tolerances. See `case/button_caps/README.md`.
 - The OLED uses SPI. Its 128x64 resolution matches the old synth, so menu layouts should carry over with a new driver.
 - `imports/` has the PEC11R-4015F encoder, which has no detents. Buy the detented PEC11R-4215F-S0024 instead.
 
@@ -81,4 +83,5 @@ Things the firmware must do:
 1. Check the assembled boards before connecting a battery.
 2. Port the firmware.
 3. Design the main case, estimated at 130 x 135 x 45 mm. Measure the real OLED module first, since we found no drawing
-   of its mounting holes or connector.
+   of its mounting holes or connector. That also sets the panel height, which the button caps in `case/button_caps/`
+   currently guess at 10 mm.

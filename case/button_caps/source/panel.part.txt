@@ -1,0 +1,51 @@
+partdown 3
+part "Test panel" {
+  material "PLA"
+  color "#e9e1d0"
+  made by print(walls: 3, infill: 30)
+  or made by print, material "PETG"
+
+  // rough: the real gap is unknown until the OLED module and encoders are measured
+  param gap = 10 mm in 8..20 mm "Panel underside to circuit board"
+  param thick = 2 mm in 1.6..3 mm "Panel thickness"
+  param clear = 0.3 mm in 0.15..0.5 mm "Clearance around each cap, per side"
+  param cap_w = 8 mm in 7..8 mm "Cap width"
+  param pitch = 14 mm in 14..14 mm "Button spacing"
+  param above = 3 mm in 2.5..5 mm "Sleeve end to circuit board"
+  // why: the user wanted more sideways support without tight tolerances, so the sleeves run as deep as the switches and solder joints allow
+  let skirt_h = gap - above
+  let hole_w = cap_w + 2 * clear
+  let lug_l = cap_w + 2.4 mm
+  let xs = [[-1.5 * pitch, 0], [-0.5 * pitch, 0], [0.5 * pitch, 0], [1.5 * pitch, 0]]
+
+  // The face the fingers see, as wide as the board
+  sketch face_plan on xy { outline = rect(62 mm, 18 mm, corner: 3 mm) }
+  face = extrude(face_plan, thick)
+  // Sleeves under the panel that keep the caps upright
+  sketch sleeve_plan on xy { one = rect(hole_w + 2.4 mm, lug_l + 2 * clear + 2.4 mm, corner: 1.5 mm)
+    all = repeat(one, at: xs) }
+  sleeves = extrude(sleeve_plan, skirt_h, down: true)
+  // why: these two sit on the board's real mounting holes, only 6.8 mm from the outer buttons
+  sketch post_plan on xy { left_post = circle(d: 5 mm, center: [-27.8 mm, 0.5 mm])
+    right_post = circle(d: 5 mm, center: [27.8 mm, 1.5 mm]) }
+  posts = extrude(post_plan, gap, down: true)
+  // Holds the middle of the board when a button is pressed, 0.1 mm short so it never lifts the corners
+  sketch prop_plan on xy { prop = circle(d: 3 mm, center: [1.5 mm, 1.5 mm]) }
+  prop = extrude(prop_plan, gap - 0.1 mm, down: true)
+  // Cap openings through the face
+  sketch opening_plan on xy(thick) { one = rect(hole_w, hole_w, corner: 1.5 mm + clear)
+    all = repeat(one, at: xs) }
+  openings = cut(opening_plan, depth: thick)
+  // Room for the two lugs that stop each cap falling out
+  sketch well_plan on xy { one = rect(hole_w, lug_l + 2 * clear, corner: 0.5 mm)
+    all = repeat(one, at: xs) }
+  wells = cut(well_plan, depth: skirt_h)
+  // Screw holes for M2.5 screws from behind the board
+  screw_holes = hole(posts.bottom, at: [[-27.8 mm, -0.5 mm], [27.8 mm, -1.5 mm]], d: 2.1 mm, depth: 8 mm)
+  // Softer outer edge
+  soft_edge = chamfer(edges(face.top, face.sides), 0.6 mm)
+
+  // Face down on the bed, so no supports are needed
+  frame print_bed = place(face.top, at: [0, 0])
+  frame foot = place(origin: [0, 0, -gap], z: [0, 0, 1], x: [1, 0, 0])
+}

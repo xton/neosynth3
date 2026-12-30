@@ -1,0 +1,42 @@
+partdown 3
+part "Button cap" {
+  material "PLA"
+  color "#e2662f"
+  made by print(walls: 3, infill: 100)
+  or made by print, material "PETG"
+
+  // rough: follows the panel gap, which is still a guess
+  param gap = 10 mm in 8..20 mm "Panel underside to circuit board"
+  param thick = 2 mm in 1.6..3 mm "Panel thickness"
+  param clear = 0.3 mm in 0.15..0.5 mm "Clearance around the cap, per side"
+  param cap_w = 8 mm in 7..8 mm "Cap width"
+  param proud = 1.2 mm in 0.8..3 mm "Height above the panel"
+  param free = 0.2 mm in 0.1..0.5 mm "Free play under the panel"
+  param switch_h = 1.5 mm in 1.5..5 mm "Switch height"
+  param above = 3 mm in 2.5..5 mm "Sleeve end to circuit board"
+  // z = 0 is the stem tip, resting on the switch
+  let under = gap - switch_h
+  // The cap body ends level with the sleeve, so the whole sleeve guides it
+  let base = above - switch_h
+  let top_z = under + thick + proud
+
+  // The part the finger presses
+  sketch key_plan on xy(base) { outline = rect(cap_w, cap_w, corner: 1.5 mm) }
+  key = extrude(key_plan, top_z - base)
+  // why: lugs only front and back, since the board's mounting posts leave no room at the sides. They slope at 45 degrees so they print without supports
+  sketch lug_plan on yz(-2.5 mm) { lugs = polygon([[-cap_w / 2 - 1.2 mm, base], [cap_w / 2 + 1.2 mm, base], [cap_w / 2 + 1.2 mm, under - free + clear - 1.2 mm], [cap_w / 2, under - free + clear], [-cap_w / 2, under - free + clear], [-cap_w / 2 - 1.2 mm, under - free + clear - 1.2 mm]]) }
+  lugs = extrude(lug_plan, 5 mm)
+  // Reaches down to the switch
+  sketch stem_plan on xy(0.8 mm) { stem = circle(d: 4 mm) }
+  stem = extrude(stem_plan, base - 0.7 mm)
+  // Narrow tip, so it presses the switch's button and not its metal frame
+  sketch tip_low on xy { outline = circle(d: 2.4 mm) }
+  sketch tip_high on xy(0.8 mm) { outline = circle(d: 4 mm) }
+  tip = loft([tip_low, tip_high])
+  // Comfortable edge for the finger
+  soft_top = chamfer(edges(key.top, key.sides), 0.6 mm)
+
+  // Top face down on the bed
+  frame print_bed = place(key.top, at: [0, 0])
+  frame touch = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

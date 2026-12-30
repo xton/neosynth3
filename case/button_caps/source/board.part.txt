@@ -1,0 +1,15 @@
+partdown 3
+part "Circuit board (section)" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#1f6b4a"
+  bought
+  designation "neosynth3 board, button row only"
+  // rough: only the strip under the test panel is drawn, without its other parts
+  sketch plan on xy { outline = rect(62 mm, 18 mm) }
+  board = extrude(plan, 1.6 mm)
+  // The board's real mounting holes
+  mounts = hole(board.top, at: [[-27.8 mm, 0.5 mm], [27.8 mm, 1.5 mm]], d: 2.7 mm)
+  frame front = place(board.top, at: [0, 0])
+  frame pads = place(board.top, at: [[-21 mm, 0], [-7 mm, 0], [7 mm, 0], [21 mm, 0]])
+  frame backs = axis(mounts, at: board.bottom)
+}

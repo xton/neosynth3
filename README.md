@@ -28,7 +28,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 | `docs/schematic/` | Schematic sheets |
 | `docs/pcb/` | Last known-good routed board, with Gerbers, BOM and placement files |
 | `docs/design-notes.md` | Design decisions, Teensy pin map and what is left to do |
-| `case/` | Speaker cup (OpenSCAD and STL) |
+| `case/` | Speaker cup (OpenSCAD and STL) and [button caps](case/button_caps/README.md) (STL and source) |
 
 ## Build
 

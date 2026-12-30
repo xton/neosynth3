@@ -1,0 +1,30 @@
+partdown 3
+assembly "Captive button caps" {
+  // rough: measure the OLED module and encoders before trusting this
+  param gap = 10 mm in 8..20 mm "Panel underside to circuit board"
+  param clear = 0.3 mm in 0.15..0.5 mm "Clearance around each cap, per side"
+  param thick = 2 mm in 1.6..3 mm "Panel thickness"
+  param proud = 1.2 mm in 0.8..3 mm "Cap height above the panel"
+
+  use board = part("board.part")
+  use switches = part("switch.part", copies: 4)
+  use plungers = part("plunger.part", copies: 4)
+  use panel = part("panel.part", gap: gap, clear: clear, thick: thick)
+  use caps = part("cap.part", gap: gap, clear: clear, thick: thick, proud: proud, copies: 4)
+  use screws = part("screw.part", copies: 2)
+
+  joint solder = fixed(board.pads, switches.foot, same_way: true)
+  joint panel_seat = fixed(board.front, panel.foot, same_way: true)
+  joint screwed = fixed(board.backs, screws.under)
+  joint press_1 = prismatic(switches[0].click, caps[0].touch, same_way: true, limit: -0.25..0 mm, at: 0 mm)
+  joint click_1 = fixed(caps[0].touch, plungers[0].top_face, same_way: true)
+  joint press_2 = prismatic(switches[1].click, caps[1].touch, same_way: true, limit: -0.25..0 mm, at: 0 mm)
+  joint click_2 = fixed(caps[1].touch, plungers[1].top_face, same_way: true)
+  joint press_3 = prismatic(switches[2].click, caps[2].touch, same_way: true, limit: -0.25..0 mm, at: 0 mm)
+  joint click_3 = fixed(caps[2].touch, plungers[2].top_face, same_way: true)
+  joint press_4 = prismatic(switches[3].click, caps[3].touch, same_way: true, limit: -0.25..0 mm, at: 0 mm)
+  joint click_4 = fixed(caps[3].touch, plungers[3].top_face, same_way: true)
+
+  fit threads = threaded(screws, panel)
+  check no_collisions()
+}

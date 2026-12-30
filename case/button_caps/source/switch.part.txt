@@ -1,0 +1,13 @@
+partdown 3
+part "Tact switch" {
+  material "Steel and nylon" (density: 3000 kg/m3)
+  color "#b9bdc2"
+  bought
+  designation "XKB TS-1187A-B-A-B (LCSC C318884)"
+  // rough: 5.1 x 5.1 x 1.5 mm overall is from the listing. The frame height and button diameter are guesses
+  sketch plan on xy { outline = rect(5.1 mm, 5.1 mm, corner: 0.4 mm) }
+  frame_body = extrude(plan, 1.1 mm)
+  well = hole(frame_body.top, at: [0, 0], d: 2.8 mm, depth: 0.7 mm)
+  frame click = place(origin: [0, 0, 1.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

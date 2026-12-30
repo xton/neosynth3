@@ -1,0 +1,14 @@
+partdown 3
+part "Screw" {
+  material "304 stainless"
+  color "#c9ccd0"
+  bought
+  designation "M2.5 x 8 mm self-tapping screw for plastic, pan head"
+  sketch head_plan on xy { head = circle(d: 4.5 mm) }
+  head = extrude(head_plan, 1.7 mm, down: true)
+  sketch shank_plan on xy { shank = circle(d: 2.5 mm) }
+  shank = extrude(shank_plan, 8 mm)
+  sketch slot_plan on head.bottom { cross = rect(2.4 mm, 0.6 mm) + rect(0.6 mm, 2.4 mm) }
+  slot = cut(slot_plan, depth: 0.9 mm)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
