@@ -12,7 +12,7 @@ part "Key deck" {
   param opening = 11 mm in 10.6..12 mm "Key opening"
   // Frame around the keys, flush with the case sides
   sketch plan on xy(low) {
-    outline = rect(126.8 mm, 70.2 mm, center: [0, -32.9 mm], corner: [8 mm, 8 mm, 0.5 mm, 0.5 mm])
+    outline = rect(126.8 mm, 78 mm, center: [0, -29 mm], corner: [8 mm, 8 mm, 0, 0])
     keys = repeat(rect(opening, opening, corner: 1.8 mm), at: grid(center: [0, -30 mm], count: [8, 4], step: [15 mm, 15 mm]))
     deck = outline - keys
   }
@@ -25,8 +25,11 @@ part "Key deck" {
   screw_holes = cut(screw_plan, depth: 9 mm)
   // Softer front edge under the wrists
   soft_front = fillet(edges(deck.top, deck.side(outline.bottom)), 2 mm)
-  // Square back edge, so no wires show under the panel's front
-  sketch back_plan on xy(low) { back = rect(124.6 mm, 4 mm, center: [0, 0.2 mm]) }
+  // why: cut off square after rounding, so the soft edge runs straight into the case's side walls
+  sketch square_plan on xy(top + 1 mm) { off = rect(140 mm, 20 mm, center: [0, 11.95 mm]) }
+  square_back = cut(square_plan, depth: 20 mm)
+  // Between the side walls it reaches back a little more, so no wires show under the panel's front
+  sketch back_plan on xy(low) { back = rect(120.6 mm, 4 mm, center: [0, 0.2 mm]) }
   back_edge = extrude(back_plan, top - low)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(deck.top, at: [0, 0])

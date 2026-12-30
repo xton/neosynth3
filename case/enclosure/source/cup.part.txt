@@ -36,7 +36,9 @@ part "Speaker box" {
   let back_y = base.back_y - 3.4 mm
   let back_w = formula(v, y, is: (base.board_y + v * c - y) / s)
   let step_y = 57.6 mm
-  sketch side on yz(-60.5 mm) { side = polygon([[front(over_amp, 0) + 1.6 mm, over_amp], [front(over_amp + 1.6 mm, 0), over_amp + 1.6 mm], [front(seat_w, 0), seat_w], [back, seat_w], [back, back_w(back, back_y)], [76.6 mm, back_w(76.6 mm, back_y)], [73.8 mm, -15.2 mm], [65.7 mm, over_cell], [step_v(step_y, over_cell), over_cell], at(step_y, floor_z), [10.3 mm, floor_w(10.3 mm, floor_z)], [10.3 mm, over_amp]]) }
+  // why: the tower's screw bosses pass this edge as the tower slides on
+  let bevel = 3.2 mm
+  sketch side on yz(-60.5 mm) { side = polygon([[front(over_amp, 0) + bevel, over_amp], [front(over_amp + bevel, 0), over_amp + bevel], [front(seat_w, 0), seat_w], [back, seat_w], [back, back_w(back, back_y)], [76.6 mm, back_w(76.6 mm, back_y)], [73.8 mm, -15.2 mm], [65.7 mm, over_cell], [step_v(step_y, over_cell), over_cell], at(step_y, floor_z), [10.3 mm, floor_w(10.3 mm, floor_z)], [10.3 mm, over_amp]]) }
   body = extrude(side, 57 mm)
   // Air space
   let roof = seat_w - 4 mm

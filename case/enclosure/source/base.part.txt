@@ -31,8 +31,8 @@ part "Base tray" {
   let rim_at = formula(y, is: board_z + (y - board_y + 10 mm * s) / c * s + 10 mm * c)
   // Where a sloping back wall meets an upright one
   let meet = formula(v, y, is: [y, board_z + v * s + (board_y + v * c - y) / s * c])
-  // Side view: low round the keys, then rising with the board
-  sketch side_plan on yz(-63.4 mm) { side = polygon([[-68 mm, 0], [back_y, 0], meet(79 mm, back_y), on_board(79 mm, 13 mm), on_board(76.3 mm, 13 mm), on_board(76.3 mm, 10 mm), [4.5 mm, rim_at(4.5 mm)], [4.5 mm, deck_rim + 4.8 mm], [2.5 mm, deck_rim + 4.8 mm], [2.5 mm, deck_rim], [-68 mm, deck_rim]]) }
+  // Side view: low round the keys, then one straight slope with the board
+  sketch side_plan on yz(-63.4 mm) { side = polygon([[-68 mm, 0], [back_y, 0], meet(79 mm, back_y), on_board(79 mm, 13 mm), on_board(76.3 mm, 13 mm), on_board(76.3 mm, 10 mm), [2.2 mm, rim_at(2.2 mm)], [2.2 mm, deck_rim], [-68 mm, deck_rim]]) }
   body = extrude(side_plan, 126.8 mm)
   sketch corner_plan on xy(120 mm) { outline = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: [8 mm, 8 mm, 4 mm, 4 mm]) }
   corners = cut(corner_plan, outside: true)

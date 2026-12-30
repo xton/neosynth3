@@ -58,6 +58,9 @@ part "Speaker tower" {
   let rim_v = (4.4 mm - base.board_y + 10 mm * s) / c
   sketch trim_plan on yz(5 mm) { off = polygon([at(-20 mm, deck_top), at(4.4 mm, deck_top), [rim_v, 10 mm], [back - 2.8 mm, 10 mm], [back - 2.8 mm, 13 mm], [98 mm, 13 mm], [98 mm, -30 mm], at(-20 mm, -20 mm)]) }
   trim = cut(trim_plan, depth: 100 mm)
+  // why: over the base's side wall the seam stays one straight line down to the key deck
+  sketch seam_plan on yz(-60.5 mm) { off = polygon([[-20 mm, 10 mm], [40 mm, 10 mm], [40 mm, -30 mm], [-20 mm, -30 mm]]) }
+  seam = cut(seam_plan, depth: 10 mm)
   // Two short bosses that stand on the base's posts, with a screw up into each
   frame posts_foot = place(origin: [0, at(5.2 mm, 13.4 mm)[0], at(5.2 mm, 13.4 mm)[1]], z: [0, s, c], x: [1, 0, 0])
   sketch post_plan on posts_foot { posts = repeat(circle(d: 5.2 mm), at: [[-56 mm, 0], [-21 mm, 0]]) }
