@@ -1,0 +1,14 @@
+partdown 3
+part "Headphone jack" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#4a4f57"
+  bought
+  designation ""
+  // rough: 5 mm tall is typical for this part, not measured
+  sketch plan on xy { body = rect(6.2 mm, 12 mm, center: [53 mm, 69.9 mm]) }
+  body = extrude(plan, 5 mm)
+  sketch nose_plan on body.back { nose = circle(d: 4.9 mm, center: [-53 mm, 2.5 mm]) }
+  nose = extrude(nose_plan, 1.6 mm)
+  bore = hole(nose.end, at: [-53 mm, 2.5 mm], d: 3.6 mm, depth: 11 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

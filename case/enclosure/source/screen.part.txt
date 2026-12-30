@@ -1,0 +1,20 @@
+partdown 3
+part "Screen module" {
+  material "Glass and FR4" (density: 2000 kg/m3)
+  color "#2d5f8a"
+  bought
+  designation "Waveshare 2.42 inch OLED module, SPI"
+  // Outline and picture size are published. rough: glass 60.5 x 37 x 2 mm, 7.4 mm overall depth and where the plug sits
+  param glass_top = 11.1 mm in 10..15 mm "Glass front above the board"
+  sketch glass_plan on xy(glass_top) { glass = rect(60.5 mm, 37 mm, center: [29 mm, 56 mm]) }
+  glass = extrude(glass_plan, 2.4 mm, down: true)
+  sketch board_plan on xy(glass_top - 2.3 mm) { board = rect(61.5 mm, 39.5 mm, center: [29 mm, 56 mm]) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch plug_plan on xy(glass_top - 3.8 mm) { plug = rect(12 mm, 5 mm, center: [29 mm, 41 mm]) }
+  plug = extrude(plug_plan, 3.6 mm, down: true)
+  // The lit picture area, as a colour only
+  sketch picture_plan on glass.top { picture = rect(55 mm, 27.5 mm, center: [29 mm, 56 mm]) }
+  picture = cut(picture_plan, depth: 0.05 mm)
+  color picture.floor "#123047"
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

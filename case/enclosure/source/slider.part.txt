@@ -1,0 +1,13 @@
+partdown 3
+part "Power switch" {
+  material "Steel and nylon" (density: 3000 kg/m3)
+  color "#b9bdc2"
+  bought
+  designation ""
+  // rough: how far the lever reaches past the board edge is a guess
+  sketch plan on xy { body = rect(6.7 mm, 2.7 mm, center: [40 mm, 74.3 mm]) }
+  body = extrude(plan, 1.4 mm)
+  sketch lever_plan on body.back { lever = rect(1.4 mm, 0.9 mm, center: [-39 mm, 0.75 mm]) }
+  lever = extrude(lever_plan, 1.9 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 3
+part "Battery plug pair" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#e3b62c"
+  bought
+  designation "XT30 plug and socket on 18 AWG leads"
+  // why: the board's own upright connector would lift the panel 7 mm behind the keys, so short leads are soldered to its holes instead
+  // rough: 27 x 10.2 x 5.2 mm when joined
+  sketch plan on xy { pair = rect(27 mm, 10.2 mm, corner: 1 mm) }
+  pair = extrude(plan, 5.2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

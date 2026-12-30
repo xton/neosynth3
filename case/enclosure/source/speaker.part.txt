@@ -1,0 +1,19 @@
+partdown 3
+part "Speaker" {
+  material "Aluminium and steel" (density: 5000 kg/m3)
+  mass 230 g
+  color "#c3c7cc"
+  bought
+  designation "Dayton Audio DMA58-8"
+  // 55.9 mm square, 50 mm basket and 31.75 mm deep are listed. rough: the 3.5 mm frame thickness
+  sketch frame_plan on xy { plate = rect(55.9 mm, 55.9 mm, corner: 5 mm) }
+  plate = extrude(frame_plan, 3.5 mm)
+  sketch basket_plan on xy(0.5 mm) { basket = circle(d: 49.8 mm) }
+  basket = extrude(basket_plan, 12 mm, down: true)
+  sketch magnet_plan on xy(-11 mm) { magnet = circle(d: 40 mm) }
+  magnet = extrude(magnet_plan, 17.2 mm, down: true)
+  sketch cone_plan on xz { cone = polygon([[0, 1 mm], [8 mm, 1 mm], [22 mm, 3 mm], [24 mm, 5 mm], [0, 5 mm]]) }
+  cone = cut(cone_plan, axis: y)
+  holes = hole(plate.top, at: ring(center: [0, 0], d: 64.3 mm, count: 4, start: 45 deg), d: 3.4 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

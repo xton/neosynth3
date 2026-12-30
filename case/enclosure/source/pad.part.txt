@@ -1,0 +1,13 @@
+partdown 3
+part "Key pad" {
+  material "Silicone" (density: 1150 kg/m3)
+  color "#eef0ee"
+  bought
+  designation "Adafruit 1611 silicone 4x4 keypad"
+  // 60 x 60 x 11.5 mm with 10 mm keys, from the shop's listing. The 1.5 mm sheet follows from those
+  sketch plan on xy { outline = rect(60 mm, 60 mm, center: [0, -30 mm]) }
+  sheet = extrude(plan, 1.5 mm)
+  sketch key_plan on xy(1 mm) { keys = repeat(rect(10 mm, 10 mm, corner: 1.5 mm), at: grid(center: [0, -30 mm], count: [4, 4], step: [15 mm, 15 mm])) }
+  keys = extrude(key_plan, 10.5 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "Teensy 4.1" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#2f7d57"
+  bought
+  designation "Teensy 4.1, with header pins"
+  // rough: hangs 2.6 mm under the board on its pins. Its own parts are drawn as one block each
+  sketch plan on xy(-4.2 mm) { board = rect(61 mm, 17.8 mm, center: [29 mm, 44 mm]) }
+  board = extrude(plan, 1.6 mm, down: true)
+  sketch parts_plan on board.bottom { chip = rect(12 mm, 12 mm, center: [24 mm, -44 mm])
+    usb = rect(6 mm, 7.6 mm, center: [2.2 mm, -44 mm])
+    card = rect(14 mm, 13 mm, center: [51 mm, -44 mm]) }
+  parts = extrude(parts_plan, 2.6 mm)
+  sketch pin_plan on xy(-1.6 mm) { rows = rect(60 mm, 2.5 mm, center: [29 mm, 51.6 mm]) + rect(60 mm, 2.5 mm, center: [29 mm, 36.4 mm]) }
+  pins = extrude(pin_plan, 3 mm, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

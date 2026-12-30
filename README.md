@@ -28,7 +28,8 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 | `docs/schematic/` | Schematic sheets |
 | `docs/pcb/` | Last known-good routed board, with Gerbers, BOM and placement files |
 | `docs/design-notes.md` | Design decisions, Teensy pin map and what is left to do |
-| `case/` | Speaker cup (OpenSCAD and STL) and [button caps](case/button_caps/README.md) (STL and source) |
+| `case/enclosure/` | [Complete case](case/enclosure/README.md), including its own speaker cup and button caps |
+| `case/` | Earlier standalone speaker cup and [button cap test panel](case/button_caps/README.md) |
 
 ## Build
 
@@ -61,9 +62,10 @@ JLCPCB assembles the surface-mount parts. For each synth you also need:
 | Dayton DMA58-8 speaker | 1 | Or the louder 4 ohm DMA58-4, which fits the same cup |
 | JST-PH 2-pin cable | 1 | For the speaker, such as Adafruit 261 |
 | Protected 18650 cell | 1 | Samsung 35E, rated for 8 A |
-| Keystone 1042P holder | 1 | Fits the longer protected cells. Wire it with about 18 AWG |
-| XT30PW-M30 connector | 1 | On the board |
-| XT30U-F connector | 1 | On the battery lead |
+| Keystone 1042P holder | 1 | Try the cell first: Keystone's drawing gives about 68.9 mm inside. Wire it with about 18 AWG |
+| Littelfuse 0251007.MXL fuse | 1 | 7 A, in the battery's + lead at the holder |
+| Semitec 103AT-2 thermistor | 1 | On the cell, replacing `R_TS` |
+| XT30U connector pair | 1 | On short leads. The case has no room for an XT30PW-M30 on the board |
 
 ## Fitting the Teensy
 

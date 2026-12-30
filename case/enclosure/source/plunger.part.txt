@@ -1,0 +1,11 @@
+partdown 3
+part "Switch button" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#4a4f57"
+  bought
+  designation ""
+  // rough: diameter is a guess. It moves with the cap to show the 0.25 mm click
+  sketch plan on xy { outline = circle(d: 2.5 mm) }
+  button = extrude(plan, 0.8 mm, down: true)
+  frame top_face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

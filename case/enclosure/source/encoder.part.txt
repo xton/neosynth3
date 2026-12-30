@@ -1,0 +1,14 @@
+partdown 3
+part "Encoder" {
+  material "Steel and nylon" (density: 4000 kg/m3)
+  color "#9aa0a8"
+  bought
+  designation "Bourns PEC11R-4215F-S0024"
+  // rough: 21.5 mm overall is listed for the sister part. The 6.5 mm body and 5 mm bushing are guesses
+  sketch plan on xy { body = rect(12.5 mm, 13.4 mm) }
+  body = extrude(plan, 6.5 mm)
+  sketch bush_plan on body.top { bush = circle(d: 7 mm) }
+  bush = extrude(bush_plan, 5 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spin = place(origin: [0, 0, 13.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

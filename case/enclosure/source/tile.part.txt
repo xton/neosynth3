@@ -1,0 +1,13 @@
+partdown 3
+part "Key tile" {
+  material "FR4" (density: 1850 kg/m3)
+  color "#2b2f5c"
+  bought
+  designation "Adafruit 3954 NeoTrellis"
+  // rough: parts on its back are drawn as one 2 mm block. Real ones aren't measured
+  sketch plan on xy { outline = rect(60 mm, 60 mm, center: [0, -30 mm]) }
+  board = extrude(plan, 1.6 mm, down: true)
+  sketch back_plan on board.bottom { parts = rect(30 mm, 30 mm, center: [0, 30 mm]) }
+  parts = extrude(back_plan, 2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

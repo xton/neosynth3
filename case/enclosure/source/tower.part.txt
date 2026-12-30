@@ -1,0 +1,68 @@
+partdown 3
+part "Speaker tower" {
+  material "PETG"
+  color "#d96a34"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PLA"
+
+  // z = 0 is the circuit board's front face, and x and y are the board's own, as in the panel
+  use base = part("base.part")
+  param wall = 2.4 mm in 2.4..3 mm "Walls"
+  param soft = 8 mm in 4..10 mm "Rounding of the front edge"
+  // why: the user wants no ledge ahead of the speaker, so this wall starts right behind the keys, and leans back only a little
+  param front_lean = 6 deg in 0..8 deg "Front wall leans back by"
+  let c = cos(base.tilt)
+  let s = sin(base.tilt)
+  // Turns a desk position (y, z) into the board's own axes
+  let at = formula(y, z, is: [(y - base.board_y) * c + (z - base.board_z) * s, (z - base.board_z) * c - (y - base.board_y) * s])
+  let deck_top = base.floor_t + base.tile_room + 1.6 mm + 6.6 mm
+  let top = base.rise
+  let mid_y = 44 mm
+  // The front wall's line, from the key deck up to a level w above the board
+  let foot = at(2 mm, deck_top)
+  let lean = base.tilt + front_lean
+  let up = formula(w, is: foot[0] + (w - foot[1]) * tan(lean))
+  // why: the front edge slopes off in two bends, which looks softer than a wall and prints face down without supports
+  let bend = [up(top - 5 mm), top - 5 mm]
+  let brow = [up(top - 5 mm) + 5 mm * tan(55 deg), top]
+  let share = wall / (1 + cos(55 deg - lean))
+  let bend_in = [bend[0] + share * (cos(lean) + cos(55 deg)), bend[1] - share * (sin(lean) + sin(55 deg))]
+
+  // Raised copy of the control panel, open below
+  sketch side on yz(-63.4 mm) { block = polygon([[up(2 mm), 2 mm], [79 mm, 2 mm], [79 mm, top], brow, bend], corner: [0, 0, 1.5 mm, soft, soft]) }
+  body = extrude(side, 62.8 mm)
+  soft_sides = chamfer(edges(body.side(block.edge[2]), body.start + body.end), 1.2 mm)
+  sketch room_side on yz(-3.1 mm) { room = polygon([[up(-2 mm) + wall / cos(lean), -2 mm], [79 mm - wall, -2 mm], [79 mm - wall, top - wall], [brow[0] + wall * tan((90 deg - 55 deg) / 2), top - wall], bend_in]) }
+  room = cut(room_side, depth: 57.8 mm)
+  // Trim to the key deck, the base's rim and, on the right, the panel's face
+  let rim_v = (4.4 mm - base.board_y + 10 mm * s) / c
+  sketch trim_plan on yz(5 mm) { off = polygon([at(-20 mm, deck_top), at(4.4 mm, deck_top), [rim_v, 10 mm], [76.2 mm, 10 mm], [76.2 mm, 13 mm], [90 mm, 13 mm], [90 mm, -30 mm], at(-20 mm, -20 mm)]) }
+  trim = cut(trim_plan, depth: 100 mm)
+  sketch side_trim_plan on yz(5 mm) { off = polygon([[-20 mm, 13 mm], [90 mm, 13 mm], [90 mm, -30 mm], [-20 mm, -30 mm]]) }
+  side_trim = cut(side_trim_plan, depth: 8.1 mm)
+
+  // Two posts to the floor behind the keys, with a screw up into each
+  frame posts_foot = place(origin: [0, at(5.2 mm, 4.4 mm)[0], at(5.2 mm, 4.4 mm)[1]], z: [0, s, c], x: [1, 0, 0])
+  sketch post_plan on posts_foot { posts = repeat(circle(d: 5.6 mm), at: [[-56 mm, 0], [-12 mm, 0]]) }
+  posts = extrude(post_plan, 12.4 mm)
+  frame posts_top = place(origin: [0, at(5.2 mm, 14.5 mm)[0], at(5.2 mm, 14.5 mm)[1]], z: [0, s, c], x: [1, 0, 0])
+  sketch post_hole_plan on posts_top { holes = repeat(circle(d: 2.1 mm), at: [[-56 mm, 0], [-12 mm, 0]]) }
+  post_holes = cut(post_hole_plan, depth: 13 mm)
+  // Two tongues inside the base's back, with a screw from behind into each
+  sketch tongue_side on yz(-60.5 mm) { tongue = polygon([[72.7 mm, 2 mm], [76 mm, 2 mm], [76 mm, 13.2 mm], [77 mm, 13.2 mm], [77 mm, 26 mm], [72.7 mm, 21.7 mm]]) }
+  tongue_l = extrude(tongue_side, 9 mm)
+  sketch tongue_side_r on yz(-12.4 mm) { tongue = polygon([[72.7 mm, 2 mm], [76 mm, 2 mm], [76 mm, 13.2 mm], [77 mm, 13.2 mm], [77 mm, 26 mm], [72.7 mm, 21.7 mm]]) }
+  tongue_r = extrude(tongue_side_r, 8.8 mm)
+  frame behind = place(origin: [0, 76 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch tongue_hole_plan on behind { holes = repeat(circle(d: 2.1 mm), at: [[56 mm, 6.5 mm], [8 mm, 6.5 mm]]) }
+  tongue_holes = cut(tongue_hole_plan, depth: 5 mm)
+
+  // Strips that foam tape sits on, pressing the speaker's frame at each side
+  sketch strip_plan on xy(top - wall + 0.2 mm) { strips = rect(2.6 mm, 50 mm, center: [-59.2 mm, mid_y]) + rect(2.6 mm, 50 mm, center: [-4.8 mm, mid_y]) }
+  strips = extrude(strip_plan, 2.2 mm, down: true)
+  // Speaker grille
+  sketch grille_plan on xy(top) { holes = repeat(circle(d: 3.2 mm), at: spread(circle(d: 50 mm, center: [-32 mm, mid_y]), step: 5 mm, margin: 2.2 mm, center: [-32 mm, mid_y], stagger: true)) }
+  grille = cut(grille_plan, depth: wall + 0.4 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-32 mm, mid_y, top], z: [0, 0, 1], x: [1, 0, 0])
+}

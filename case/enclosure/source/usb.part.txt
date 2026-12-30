@@ -1,0 +1,13 @@
+partdown 3
+part "USB-C socket" {
+  material "Steel and nylon" (density: 3000 kg/m3)
+  color "#b9bdc2"
+  bought
+  designation ""
+  // rough: 3.2 mm tall and level with the board edge
+  sketch plan on xz(-68.4 mm) { shell = rect(9 mm, 3.2 mm, center: [6 mm, 1.6 mm], corner: 1.5 mm) }
+  shell = extrude(plan, 7.4 mm, down: true)
+  sketch mouth_plan on shell.back { mouth = rect(8.2 mm, 2.4 mm, center: [-6 mm, 1.6 mm], corner: 1.1 mm) - rect(6.6 mm, 0.7 mm, center: [-6 mm, 1.6 mm]) }
+  mouth = cut(mouth_plan, depth: 5 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

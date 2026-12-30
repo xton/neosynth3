@@ -1,0 +1,22 @@
+partdown 3
+part "Low knob" {
+  material "PETG"
+  color "#d96a34"
+  made by print(walls: 4, infill: 60)
+  or made by print, material "PLA"
+  // why: only just covers the shaft, so the knobs stay under the tower top and hide less of the button row
+  param height = 9 mm in 8.8..14 mm "Knob height"
+  param d = 14 mm in 14..18 mm "Knob diameter"
+  // rough: 6 mm shaft with a flat that leaves 4.5 mm, and 0.15 mm to spare
+  param bore_d = 6.15 mm in 6..6.4 mm "Shaft hole"
+  sketch plan on xy { body = circle(d: d) - spin(circle(d: 1.8 mm, center: [d / 2 + 0.4 mm, 0]), count: 18) }
+  body = extrude(plan, height)
+  top_edge = chamfer(edges(body.top), 0.6 mm)
+  sketch bore_plan on body.bottom { bore = circle(d: bore_d) & rect(8 mm, 8 mm, center: [0, 2.4 mm]) }
+  bore = cut(bore_plan, depth: height - 1 mm)
+  sketch mark_plan on body.top { mark = rect(1.4 mm, 3 mm, center: [0, 3 mm]) }
+  mark = cut(mark_plan, depth: 0.4 mm)
+  color mark.floor "#efe6d3"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

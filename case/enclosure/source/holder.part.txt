@@ -1,0 +1,24 @@
+partdown 3
+part "Battery holder" {
+  material "Nylon" (density: 1140 kg/m3)
+  color "#4a4f57"
+  bought
+  designation "Keystone 1042P"
+  // From Keystone's drawing: 77.1 x 20.7 mm body, 86 mm over the metal tabs. rough: the inside shape. It's drawn 70.2 mm long inside to take the cell, but the drawing says 68.9 mm, so try your cell in the holder before you print
+  sketch plan on yz(-38.55 mm) { outline = polygon([[-10.35 mm, 0], [10.35 mm, 0], [10.35 mm, 7.6 mm], [7.6 mm, 15 mm], [-7.6 mm, 15 mm], [-10.35 mm, 7.6 mm]]) }
+  body = extrude(plan, 77.1 mm)
+  bed = cut(along: [[-35.1 mm, 0, 9.8 mm], [35.1 mm, 0, 9.8 mm]], d: 19 mm)
+  sketch open_plan on xy(15 mm) { open = rect(70.2 mm, 30 mm) }
+  open = cut(open_plan, depth: 7 mm)
+  // Live solder tabs, 0.3 mm steel. rough: 6.4 mm wide
+  sketch tab_plan on xy { tabs = rect(7 mm, 6.4 mm, center: [-39.5 mm, 0]) + rect(7 mm, 6.4 mm, center: [39.5 mm, 0]) }
+  tabs = extrude(tab_plan, 0.3 mm)
+  // Two split pegs that snap into 3.5 mm holes, and a locating pin
+  sketch peg_plan on xy(0.1 mm) { pegs = circle(d: 3.4 mm, center: [27.6 mm, 8 mm]) + circle(d: 3.4 mm, center: [-27.6 mm, -8 mm]) }
+  pegs = extrude(peg_plan, 3.4 mm, down: true)
+  sketch barb_plan on xy(-1.7 mm) { barbs = circle(d: 3.7 mm, center: [27.6 mm, 8 mm]) + circle(d: 3.7 mm, center: [-27.6 mm, -8 mm]) }
+  barbs = extrude(barb_plan, 1 mm, down: true)
+  sketch pin_plan on xy(0.1 mm) { pin = circle(d: 1.57 mm, center: [36 mm, -8 mm]) }
+  pin = extrude(pin_plan, 1.7 mm, down: true)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

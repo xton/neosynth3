@@ -6,13 +6,14 @@ Why the board is the way it is, and what is left to do. Nothing here has been te
 ## Goals
 
 - Compact, durable and reasonably loud, in a 3D-printed case.
-- An 8x4 grid from two NeoTrellis tiles soldered straight to the board edge, with the board as wide as the grid.
+- An 8x4 grid from two NeoTrellis tiles, laid out to solder straight to the board edge but wired in the current case, with the board as wide as the grid.
 - One exposed USB-C port for both charging and Teensy data.
 - Surface-mount parts assembled by JLCPCB on one side only; large and through-hole parts soldered by hand.
 
 ## Speaker
 
-One mono 2" driver in its own sealed, printed cup (`case/speaker_cup.scad`).
+One mono 2" driver in its own sealed, printed cup (`case/enclosure/speaker_cup.stl`).
+It is shaped around the battery, with about the same air volume as the original box in `case/speaker_cup.scad`.
 
 | Option | Low end (calculated) | Why not |
 |---|---|---|
@@ -31,6 +32,9 @@ One mono 2" driver in its own sealed, printed cup (`case/speaker_cup.scad`).
   Peak draw is estimated at 5 A with bright LEDs and loud audio, more than the flat LiPo packs we looked at allow.
 - **No reverse-battery protection.** A cell put in backwards could destroy the board. This is the first thing to
   improve in a second version.
+- **Battery leads** have a 7 A fuse at the holder, because the board's 5 A fuse does not protect the wiring before it.
+- **Cell temperature:** a 103AT-2 thermistor on the cell replaces the fixed `R_TS`, which left the charger unable to
+  tell if the cell was too hot or cold.
 - **Charging:** about 0.9 A at most. Input current starts at a 500 mA USB limit, and firmware can raise it to about 1.3 A.
 - **On/off:** the slide switch enables both 5 V boosts. One feeds the Teensy, Trellis and OLED, the other the speaker amp.
 - **Power copper** is drawn by hand in `src/PowerCopper.tsx`, because the autorouter narrowed the battery path to
@@ -43,6 +47,15 @@ One mono 2" driver in its own sealed, printed cup (`case/speaker_cup.scad`).
   never be plugged in while the synth is on.
 - The two USB holes are 0.22 mm further inboard than the pads (28.48 mm from the Teensy's centre, not 28.70). Ten corrected
   positions all rerouted into shorts or breaks, so the offset stays and thin wires bridge it.
+
+## Case
+
+`case/enclosure/` holds the case. The main choices:
+
+- The Trellis tiles sit lower than the board and connect by wires, so the keys are as low as possible.
+- The board, controls and display tilt 25 degrees. This shows the buttons over the knobs and makes room for the battery.
+- The speaker face is parallel to the controls and only as high as its air volume needs. It points mostly upwards as a result.
+- An XTAR MC1 was considered as the battery holder and rejected: it only charges, and would not protect the board.
 
 ## Controls and display
 
@@ -82,6 +95,4 @@ Things the firmware must do:
 
 1. Check the assembled boards before connecting a battery.
 2. Port the firmware.
-3. Design the main case, estimated at 130 x 135 x 45 mm. Measure the real OLED module first, since we found no drawing
-   of its mounting holes or connector. That also sets the panel height, which the button caps in `case/button_caps/`
-   currently guess at 10 mm.
+3. Measure the real parts listed in `case/enclosure/README.md`, correct the case and print it.

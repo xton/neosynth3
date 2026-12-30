@@ -1,0 +1,11 @@
+partdown 3
+part "Fuse" {
+  material "Epoxy and copper" (density: 3000 kg/m3)
+  color "#3f8f6b"
+  bought
+  designation "Littelfuse 251 series, 7 A, 2.8 x 7.1 mm, in heat-shrink with its two joints"
+  // rough: 20 mm for the fuse and both joints, 4 mm thick in heat-shrink
+  sketch plan on xz { sleeve = circle(d: 4 mm) }
+  sleeve = extrude(plan, 20 mm, both: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
