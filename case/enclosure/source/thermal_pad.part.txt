@@ -3,9 +3,9 @@ part "Thermal pad" {
   material "Silicone" (density: 2500 kg/m3)
   color "#7f9fc4"
   bought
-  designation "Very soft thermal gap pad, 2 mm thick, cut to 6 mm across"
+  designation "Soft thermal gap pad (UL94 V-0), 2 mm thick, such as t-Global TG-A3500F-100-100-2.0, cut to 6 mm across"
   // The base's own axes. It carries the pack's heat to the sensor. Drawn squeezed by a pack at its thickest
-  sketch plan on xy(12.4 mm) { pad = circle(d: 6 mm, center: [6 mm, 54.7 mm]) }
-  pad = extrude(plan, 1.1 mm)
+  sketch plan on xy(11.9 mm) { pad = circle(d: 6 mm, center: [6 mm, 54.7 mm]) }
+  pad = extrude(plan, 1.6 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

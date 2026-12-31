@@ -40,10 +40,39 @@ part "Bottom" {
   frame out_face = place(origin: [0, 19.4 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
   sketch out_plan on out_face { way = rect(9.6 mm, 5.4 mm, center: [-52.6 mm, 9.2 mm], corner: 1 mm) }
   out_way = cut(out_plan, depth: 6 mm)
+  // Thicker bay walls with gussets, so the pack doesn't break through them in a drop
+  sketch strong_plan on xy {
+    right_wall = rect(3 mm, 25.3 mm, center: [44.4 mm, 29.35 mm]) + rect(3 mm, 24.2 mm, center: [44.4 mm, 68.1 mm])
+    front_wall = rect(98.9 mm, 2.6 mm, center: [-3.55 mm, 16.5 mm])
+    left_wall = rect(2.5 mm, 63.8 mm, center: [-52.75 mm, 48.3 mm])
+    fins = repeat(rect(6.6 mm, 3 mm), at: [[-57.2 mm, 27 mm], [-57.2 mm, 43 mm], [-57.2 mm, 58 mm]])
+  }
+  strong_walls = extrude(strong_plan, 8 mm)
+  sketch left_floor_plan on xy { left_floor = rect(7.2 mm, 56 mm, center: [-56.7 mm, 49 mm]) }
+  left_floor = extrude(left_floor_plan, 3.6 mm)
+  sketch gusset_side on xz(-20 mm) { gusset = polygon([[45 mm, 2 mm], [51 mm, 2 mm], [46 mm, 6.6 mm], [45 mm, 6.6 mm]]) }
+  gusset_0 = extrude(gusset_side, 1.8 mm)
+  sketch gusset_side_1 on xz(-30 mm) { gusset = polygon([[45 mm, 2 mm], [51 mm, 2 mm], [46 mm, 6.6 mm], [45 mm, 6.6 mm]]) }
+  gusset_1 = extrude(gusset_side_1, 1.8 mm)
+  sketch gusset_side_2 on xz(-42 mm) { gusset = polygon([[45 mm, 2 mm], [51 mm, 2 mm], [46 mm, 6.6 mm], [45 mm, 6.6 mm]]) }
+  gusset_2 = extrude(gusset_side_2, 4.5 mm)
+  sketch gusset_side_3 on xz(-25 mm) { gusset = polygon([[45 mm, 2 mm], [51 mm, 2 mm], [46 mm, 6.6 mm], [45 mm, 6.6 mm]]) }
+  gusset_3 = extrude(gusset_side_3, 1.8 mm)
+  sketch gusset_side_4 on xz(-60.5 mm) { gusset = polygon([[45 mm, 2 mm], [47.9 mm, 2 mm], [47.9 mm, 2.7 mm], [46 mm, 4.4 mm], [45 mm, 4.4 mm]]) }
+  gusset_4 = extrude(gusset_side_4, 4.5 mm)
+  // Thicker floor round the plug bay's back corner
+  sketch corner_pad_plan on xy { corner_pad = rect(12 mm, 5.6 mm, center: [53.5 mm, 68.4 mm]) }
+  corner_pad = extrude(corner_pad_plan, 4.2 mm)
+  // Fence that keeps the board's leads off the pillar beside it
+  sketch fence_plan on xy { fence = rect(1.2 mm, 3.5 mm, center: [33.6 mm, 14 mm]) }
+  fence = extrude(fence_plan, 11.4 mm)
+  // Two clips that hold the fuse down beside the plug, well away from both pillars
+  sketch clip_plan on xy { clips = repeat(rect(3 mm, 1.2 mm), at: [[47 mm, 8.7 mm], [47 mm, 14.1 mm], [53 mm, 8.7 mm], [53 mm, 14.1 mm]]) }
+  clips = extrude(clip_plan, 7 mm)
   // Bosses with threaded inserts for the battery lid, all outside the pack's outline
   // rough: 3.6 mm holes suit most M2.5 x 4 mm heat-set inserts. Check the maker's figure
-  let lid_pts = [[-20 mm, 12.7 mm], [8 mm, 12.7 mm], [-57 mm, 16.7 mm], [48.2 mm, 71.9 mm], [-57 mm, 50 mm]]
-  sketch boss_plan on xy { bosses = repeat(circle(d: 7.2 mm), at: lid_pts) + rect(7.2 mm, 5 mm, center: [-20 mm, 14.4 mm]) + rect(7.2 mm, 5 mm, center: [8 mm, 14.4 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 16.7 mm]) + rect(5 mm, 7.2 mm, center: [45.9 mm, 71.9 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 50 mm]) }
+  let lid_pts = [[-20 mm, 12.7 mm], [8 mm, 12.7 mm], [-57 mm, 16.7 mm], [48.2 mm, 71.9 mm], [-57 mm, 50 mm], [39.5 mm, 12.7 mm]]
+  sketch boss_plan on xy { bosses = repeat(circle(d: 7.2 mm), at: lid_pts) + rect(7.2 mm, 5 mm, center: [-20 mm, 14.4 mm]) + rect(7.2 mm, 5 mm, center: [8 mm, 14.4 mm]) + rect(7.2 mm, 5 mm, center: [39.5 mm, 14.4 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 16.7 mm]) + rect(5 mm, 7.2 mm, center: [45.9 mm, 71.9 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 50 mm]) }
   bosses = extrude(boss_plan, 8 mm)
   sketch insert_plan on xy(8 mm) { holes = repeat(circle(d: 3.6 mm), at: lid_pts) }
   insert_holes = cut(insert_plan, depth: 4.6 mm)
@@ -63,12 +92,12 @@ part "Bottom" {
   sketch head_plan on xy(2 mm) { heads = repeat(circle(d: 5.2 mm), at: screw_pts) }
   screw_heads = cut(head_plan, depth: 10 mm)
   // Air for the electronics
-  sketch vent_plan on xy(5 mm) { slots = repeat(slot(from: [0, 7 mm], to: [0, 12 mm], width: 2 mm), at: [[17 mm, 0], [21 mm, 0], [25 mm, 0], [29 mm, 0], [33 mm, 0]]) }
+  sketch vent_plan on xy(5 mm) { slots = repeat(slot(from: [0, 7 mm], to: [0, 12 mm], width: 1.2 mm), at: [[15 mm, 0], [18 mm, 0], [21 mm, 0], [24 mm, 0], [27 mm, 0], [30 mm, 0], [33 mm, 0]]) }
   vents = cut(vent_plan, depth: 20 mm)
   // A way out for gas, from the plug's bay and not toward the speaker box
-  sketch gas_plan on xy(5 mm) { slots = repeat(slot(from: [0, 55.7 mm], to: [0, 63.7 mm], width: 2 mm), at: row(from: [47.5 mm, 0], to: [57.5 mm, 0], count: 4)) }
+  sketch gas_plan on xy(5 mm) { slots = repeat(slot(from: [0, 54.7 mm], to: [0, 65 mm], width: 1.2 mm), at: row(from: [47.5 mm, 0], to: [57.5 mm, 0], count: 5)) }
   gas_vents = cut(gas_plan, depth: 10 mm)
-  sketch words_plan on plate.bottom { line_1 = text("LiPo 1S 3.7V 6000mAh", height: 6 mm, font: bold, at: [-4 mm, -44.7 mm], align: center) + text("PROTECTED", height: 6 mm, font: bold, at: [-4 mm, -54.7 mm], align: center) }
+  sketch words_plan on plate.bottom { line_1 = text("LiPo 1S 3.7V 6000mAh", height: 6 mm, font: bold, at: [-4 mm, -44.7 mm], align: center) + text("PROTECTED", height: 6 mm, font: bold, at: [-4 mm, -54.7 mm], align: center) + text("CHARGE AT 10-40 °C", height: 6 mm, font: bold, at: [0, 22 mm], align: center) }
   words = cut(words_plan, depth: 0.3 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame print_bed = place(plate.bottom, at: [0, 0])

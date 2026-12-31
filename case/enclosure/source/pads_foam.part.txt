@@ -1,14 +1,12 @@
 partdown 3
 part "Soft pads" {
-  material "Open-cell foam" (density: 60 kg/m3)
+  material "Silicone foam" (density: 250 kg/m3)
   color "#4a4f57"
   bought
-  designation "Soft flame-rated (UL94 HF-1) foam: 0.5 mm under the pack, 1 mm over it, 4.5 mm under the plug"
-  // The base's own axes. The pack swells into these, and they press the plug into its cradle
-  sketch under_plan on xy(2.2 mm) { under = rect(88 mm, 56 mm, center: [-4.25 mm, 48.55 mm]) }
-  under = extrude(under_plan, 0.5 mm)
-  sketch over_plan on xy(12.4 mm) { over = rect(86 mm, 52 mm, center: [-4.25 mm, 48.55 mm]) - circle(d: 7 mm, center: [6 mm, 54.7 mm]) }
-  over = extrude(over_plan, 1 mm)
+  designation "Flame-rated (UL94 V-0) silicone foam strip, 1/16 in (1.6 mm) thick, sticky on one side: two pieces 12 x 50 mm over the pack's ends, and three stacked 6 x 14 mm under the plug"
+  // The base's own axes. The strips stick to the lid. Between them the pack has 1.5 mm or more to swell into, and the stack presses the plug into its cradle
+  sketch over_plan on xy(11.9 mm) { over = repeat(rect(12 mm, 50 mm), at: [[-43 mm, 48.55 mm], [34 mm, 48.55 mm]]) }
+  over = extrude(over_plan, 1.5 mm)
   sketch plug_plan on xy(2.2 mm) { plug = rect(6 mm, 14 mm, center: [54.6 mm, 34.7 mm]) }
   plug = extrude(plug_plan, 4.5 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])

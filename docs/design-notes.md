@@ -39,8 +39,8 @@ should lose no bass.
 - **Battery leads** have a 7 A fuse on the board's side of the plug, because the board's 5 A fuse does not protect the
   wiring before it. The pack's own circuit protects the short leads on the battery's side.
 - **Battery temperature:** a TDK B57164K0103J000 thermistor on the battery replaces the fixed `R_TS`, which left the
-  charger unable to tell if it was too hot or cold. Charging should stop at about 5 and 45 °C. The charger's thresholds
-  still need checking in its datasheet.
+  charger unable to tell if it was too hot or cold. Charging should stop at about 5 and 45 °C, but the battery's
+  maker allows only 10 to 45 °C. Correcting the cold end needs a circuit change in the next version.
 - **Charging:** about 0.9 A at most, so a full charge takes about 8 hours. Input current starts at a 500 mA USB limit, and firmware can raise it to about 1.3 A.
 - **On/off:** the slide switch enables both 5 V boosts. One feeds the Teensy, Trellis and OLED, the other the speaker amp.
 - **Power copper** is drawn by hand in `src/PowerCopper.tsx`, because the autorouter narrowed the battery path to
@@ -66,6 +66,8 @@ should lose no bass.
   battery.
 - The speaker box helps hold up the control panel, through a tongue and groove and a hook at the back. Keep these if you
   reshape either part: without them a hand on the panel broke the case in simulation.
+- The battery's bay is built for a 250 g hit from the battery in most directions. An earlier version with 1.5 mm walls
+  broke sideways in simulation.
 - The case prints on its back, so its layers run across the panel. Printed on its side, it was much weaker.
 - An XTAR MC1 was considered as the battery holder and rejected: it only charges, and would not protect the board.
 
@@ -100,6 +102,8 @@ Things the firmware must do:
 
 - Enable pull-ups for the encoders and buttons. They switch to ground and the board has no pull-ups for them.
 - Limit LED brightness. All 32 LEDs at full white could draw nearly 2 A.
+- Keep the total battery draw under 4.5 A, the charger chip's rating. The battery's own cutoff can trip from 5 A.
+- Limit headphone volume, and start quiet.
 - Mute the speaker when headphones are plugged in.
 - Turn on fast charge only when the CC voltages show that the source can supply it.
 
