@@ -42,7 +42,7 @@ All figures here are calculated.
 - M3 x 16 self-tapping screws, 4, for the speaker and grille
 - Stick-on rubber feet, 10 x 1.5 mm, 7. The three in the middle hold the bottom up under the battery, so do not leave them out
 - Silicone foam strip, UL94 V-0, 1/16 in thick, 1 in wide, sticky on one side, such as USA Industrials ZUSASSR-FDA-18.
-  Cut two pieces 12 x 50 mm for over the battery's ends, and three 6 x 14 mm to stack under the plug. Do not swap in
+  Cut three pieces 12 x 50 mm for over the battery, and three 6 x 14 mm to stack under the plug. Do not swap in
   ordinary foam or weatherstrip, which burns
 - Thermal pad, 2 mm, such as t-Global TG-A3500F-100-100-2.0 (UL94 V-0). Cut a 6 mm disc for the temperature sensor
 
@@ -50,8 +50,10 @@ The battery, fuse, sensor and XT30 pair are in the [main README](../../README.md
 
 ## Assembly
 
-1. Melt the six inserts into the bottom. Stick the two foam pieces inside the lid, near its left and right ends, and the
-   stack of three on the floor under the plug. Trim the solder joints under the circuit board to about 1 mm.
+1. Melt the six inserts into the bottom. Stick the three long foam pieces inside the lid, running front to back.
+   Measured from the inside wall at the speaker end, they start at 2.5, 25.5 and 66 mm. Do not put one at the plug end,
+   because that overloads the lid in a drop. Stack the three short pieces on the floor under the plug.
+   Trim the solder joints under the circuit board to about 1 mm.
 2. Turn the case upside down. Drop in the four caps, then the display. Nothing in the case holds the display, so fix its
    edges with tape or a little glue. Wire it flat, without a pin header.
 3. Join the speaker's wires to the board first, with some slack, and seal the wire hole with glue. Lower the speaker box in
@@ -98,6 +100,7 @@ Simulated in typical printed PETG, each with at least a 1.5 times margin:
 | 3 kg pushing the speaker box sideways / lifting by it | 7.6 / 6.9 |
 | 10 kg from the panel onto the speaker box's groove | 2.0 |
 | Battery hitting the bottom / lid in a drop at 250 g | 3.3 / 2.4 |
+| The same, with the battery resting on its three foam strips | 1.6 |
 | The same, sideways: weakest wall of the bottom / lid | 1.7 / 1.9 |
 
 250 g is about a 0.75 m fall that stops in 3 mm. A harder floor or a higher fall can be worse.
