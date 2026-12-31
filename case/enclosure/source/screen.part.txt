@@ -5,7 +5,7 @@ part "Screen module" {
   bought
   designation "Waveshare 2.42 inch OLED module, SPI"
   // Outline and picture size are published. rough: glass 60.5 x 37 x 2 mm, 7.4 mm overall depth and where the plug sits
-  param glass_top = 11.1 mm in 10..15 mm "Glass front above the board"
+  param glass_top = 10.7 mm in 10..15 mm "Glass front above the board"
   sketch glass_plan on xy(glass_top) { glass = rect(60.5 mm, 37 mm, center: [29 mm, 56 mm]) }
   glass = extrude(glass_plan, 2.4 mm, down: true)
   sketch board_plan on xy(glass_top - 2.3 mm) { board = rect(61.5 mm, 39.5 mm, center: [29 mm, 56 mm]) }

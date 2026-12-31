@@ -1,0 +1,13 @@
+partdown 3
+part "Battery pack" {
+  material "Lithium polymer pouch" (density: 1890 kg/m3)
+  mass 105 g
+  color "#c9ced6"
+  bought
+  designation "Jauch LP906090JH, 3.7 V, 6000 mAh, with its own protection board"
+  // Largest listed size: 93.5 x 60.5 mm, and 9.7 mm thick after cycling. It is 9.0 mm thick when new
+  sketch plan on xy { pack = rect(93.5 mm, 60.5 mm, corner: 2 mm) }
+  pack = extrude(plan, 9.7 mm)
+  soft = fillet(edges(pack.top + pack.bottom), 1.2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

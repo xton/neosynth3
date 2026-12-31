@@ -1,0 +1,11 @@
+partdown 3
+part "Threaded insert" {
+  material "Brass"
+  color "#c9a24a"
+  bought
+  designation "M2.5 x 4 mm heat-set insert"
+  // z = 0 is its open end, flush with the plastic. rough: 3.6 mm across once melted in
+  sketch plan on xy { ring = circle(d: 3.6 mm) - circle(d: 2.5 mm) }
+  ring = extrude(plan, 4 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

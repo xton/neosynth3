@@ -1,147 +1,180 @@
 partdown 3
-part "Base tray" {
+part "Case" {
   material "PETG"
   color "#efe6d3"
-  made by print(walls: 3, infill: 15)
-  or made by print, material "PLA", warning "PLA softens in a hot car, close to the battery"
+  made by print(walls: 4, infill: 60)
+  warning "Print it in flame-rated (UL94 V-0) PETG, because it surrounds the battery"
 
+  // One shell, with the key deck and the control panel in it. The bottom comes off from below.
   // z = 0 is the desk side, y = 0 is the back edge of the key tiles, and x = 0 is the middle
-  // why: 25 degrees lifts the back of the board just clear of the battery, and shows the buttons over the knobs
+  // why: 25 degrees makes room for the flat battery under the board, and shows the buttons over the knobs
   param tilt = 25 deg in 24..30 deg "Tilt of the controls"
   param floor_t = 2.2 mm in 1.8..3 mm "Floor thickness"
   // rough: room for the parts on the back of the key tiles, which aren't measured
   param tile_room = 3 mm in 2..8 mm "Room under the key tiles"
   param board_y = 8.6 mm in 8.4..10 mm "Main board behind the key tiles"
-  param board_z = 6.2 mm in 6..8 mm "Main board above the desk side, at the front"
-  param back_y = 88 mm in 88..92 mm "Back of the case"
-  // why: the user wants the speaker's face parallel to the controls and just above them. This is as low as the speaker and its air allow
-  param rise = 33 mm in 33..42 mm "Speaker face above the main board"
-  // why: the user wanted more room for fingers beside the left knob, so the speaker sits 8 mm further back and the tower's front corner is scooped out
-  param speaker_v = 52 mm in 50..52 mm "Speaker centre, front to back"
-  param scoop_x = -16 mm in -17..-14 mm "Scoop's left edge"
-  param scoop_r = 14 mm in 10..15 mm "Scoop's radius"
-  param tower_back = 87 mm in 86..87 mm "Tower's back, along the board"
+  // why: the battery slides forward under the board, and this is the lowest the board can then sit
+  param board_z = 14 mm in 13.9..15 mm "Main board above the desk side, at the front"
+  param back_y = 82 mm in 82..84 mm "Back of the case"
+  // why: its bevel starts level with the top edge of the controls, so the two share one line, with no less air behind the speaker than before
+  param tower_top = 60 mm in 58..62 mm "Top of the speaker box above the desk side"
+  param cube_y = 2 mm in 2..2.4 mm "Front of the speaker box, right behind the keys"
   let c = cos(tilt)
   let s = sin(tilt)
   let tile_z = floor_t + tile_room + 1.6 mm
-  let deck_rim = tile_z + 1.7 mm
+  let deck_top = tile_z + 6.5 mm
   // A point v along the board and w above its front face
   let on_board = formula(v, w, is: [board_y + v * c - w * s, board_z + v * s + w * c])
-  // Height of the panel's underside at a given y
-  let rim_at = formula(y, is: board_z + (y - board_y + 10 mm * s) / c * s + 10 mm * c)
   // Where a sloping back wall meets an upright one
   let meet = formula(v, y, is: [y, board_z + v * s + (board_y + v * c - y) / s * c])
-  // Side view: low round the keys, then one straight slope with the board
-  sketch side_plan on yz(-63.4 mm) { side = polygon([[-68 mm, 0], [back_y, 0], meet(79 mm, back_y), on_board(79 mm, 13 mm), on_board(76.3 mm, 13 mm), on_board(76.3 mm, 10 mm), [2.2 mm, rim_at(2.2 mm)], [2.2 mm, deck_rim], [-68 mm, deck_rim]]) }
+  let face_y = board_y - 1.3 mm * c - 13 mm * s
+  // The height of a line w above the board's face, at y
+  let over = formula(y, w, is: board_z + (y - board_y + w * s) / c * s + w * c)
+  // The board's own axes, w above its front face
+  let top_z = tower_top - 2 mm
+
+  // why: the user wants few seams, so the walls, key deck and control panel are one piece, and everything goes in from below
+  sketch side_plan on yz(-63.4 mm) { side = polygon([[-68 mm, 0], [back_y, 0], meet(79 mm, back_y), on_board(79 mm, 13 mm), [face_y, over(face_y, 13 mm)], [face_y, deck_top], [-68 mm, deck_top]]) }
   body = extrude(side_plan, 126.8 mm)
-  sketch corner_plan on xy(120 mm) { outline = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: [8 mm, 8 mm, 4 mm, 4 mm]) }
+  sketch corner_plan on xy(120 mm) { outline = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: [8 mm, 8 mm, 4 mm, 8 mm]) }
   corners = cut(corner_plan, outside: true)
-
-  // Hollow
-  sketch hollow_plan on yz(60.7 mm) { hollow = polygon([[-60.7 mm, floor_t], [back_y - 2.7 mm, floor_t], meet(76.3 mm, back_y - 2.7 mm), on_board(76.3 mm, 40 mm), [-60.7 mm, 90 mm]]) }
+  // Soft edge round the key deck, under the wrists and up both sides
+  soft_deck = fillet(edges(near: [0, -68 mm, deck_top]), 2 mm)
+  // Small bevel round the bottom edge. The rim is 1.5 mm thick there, so 0.7 mm stays flat
+  bottom_bevel = chamfer(edges(near: [0, -68 mm, 0]), 0.8 mm)
+  sketch hollow_plan on yz(60.7 mm) { hollow = polygon([[-60.7 mm, -1 mm], [back_y - 2.7 mm, -1 mm], meet(76.3 mm, back_y - 2.7 mm), on_board(76.3 mm, 10 mm), [face_y + 2.4 mm, over(face_y + 2.4 mm, 10 mm)], [face_y + 2.4 mm, tile_z + 1.7 mm], [-60.7 mm, tile_z + 1.7 mm]]) }
   hollow = cut(hollow_plan, depth: 121.4 mm)
-  // Behind the speaker the back stands 8 mm further out, above the same footprint, with a rounded corner beside the USB plug
-  sketch bay_side on yz(-63.4 mm) { bay = polygon([meet(77 mm, back_y), meet(tower_back, back_y), on_board(tower_back, 13 mm), on_board(77 mm, 13 mm)]) }
-  bay = extrude(bay_side, 62.8 mm)
-  sketch bay_room_side on yz(-3.3 mm) { room = polygon([meet(76 mm, back_y - 2.7 mm), meet(tower_back - 2.7 mm, back_y - 2.7 mm), on_board(tower_back - 2.7 mm, 40 mm), on_board(76 mm, 40 mm)]) }
-  bay_room = cut(bay_room_side, depth: 57.4 mm)
-  // Rim for the tower's left wall
-  sketch bay_rim_side on yz(-60.7 mm) { rim = polygon([on_board(70 mm, 10 mm), on_board(tower_back - 2.7 mm, 10 mm), on_board(tower_back - 2.7 mm, 20 mm), on_board(70 mm, 20 mm)]) }
-  bay_rim = cut(bay_rim_side, depth: 6 mm)
-  let turn_r = tower_back - 79 mm
-  frame bay_top = place(origin: [0, on_board(0, 13 mm)[0], on_board(0, 13 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
-  sketch bay_fill_plan on bay_top { fill = rect(turn_r, turn_r, center: [-0.6 mm - turn_r / 2, 79 mm + turn_r / 2]) - circle(r: turn_r - 2.7 mm, center: [-0.6 mm - turn_r, 79 mm]) }
-  bay_fill = extrude(bay_fill_plan, 30 mm, down: true)
-  sketch bay_turn_plan on bay_top { off = rect(turn_r + 1 mm, turn_r + 1 mm, center: [-0.6 mm - turn_r / 2 + 0.5 mm, 79 mm + turn_r / 2 + 0.5 mm]) - circle(r: turn_r, center: [-0.6 mm - turn_r, 79 mm]) - rect(turn_r, 40 mm, center: [-0.6 mm - turn_r * 1.5, 79 mm]) }
-  bay_turn = cut(bay_turn_plan, depth: 40 mm)
-  bay_corners = cut(corner_plan, outside: true)
-  // Ribs under the key tiles, so hard playing doesn't bend them, and low stops behind them
-  sketch rib_plan on xy {
-    side_ribs = repeat(rect(3 mm, 8 mm), at: [[-60 mm, -52 mm], [-60 mm, -30 mm], [60 mm, -30 mm], [60 mm, -52 mm]])
-    front_ribs = repeat(rect(8 mm, 3 mm), at: [[-45 mm, -60 mm], [-15 mm, -60 mm], [15 mm, -60 mm], [45 mm, -60 mm]])
-    rear_ribs = repeat(rect(8 mm, 2.4 mm), at: [[-46 mm, -4 mm], [-12 mm, -4 mm], [12 mm, -4 mm], [46 mm, -4 mm]])
-    middle = rect(9 mm, 2.4 mm, center: [0, -52 mm])
+  // why: the controls' top edge is level, at the height where the speaker lid's bevel starts, so the one runs on into the other
+  sketch crest_plan on xy(90 mm) { crest = rect(80 mm, 30 mm, center: [28 mm, 75 mm]) }
+  crest = cut(crest_plan, depth: 90 mm - top_z)
+  sketch face_corner_plan on xy(100 mm) { corner = rect(5 mm, 5 mm, center: [61.9 mm, face_y + 1.5 mm]) - circle(r: 4 mm, center: [59.4 mm, face_y + 4 mm]) }
+  face_corner = cut(face_corner_plan, depth: 100 mm - deck_top)
+  let crest_y = board_y + 79 mm * c - (top_z - board_z - 79 mm * s) / c * s
+  soft_face = fillet(edges(near: [30 mm, face_y, over(face_y, 13 mm)]) + edges(near: [63.4 mm, on_board(40 mm, 13 mm)[0], on_board(40 mm, 13 mm)[1]]) + edges(near: [30 mm, crest_y, top_z]) + edges(near: [63.4 mm, crest_y - 1.5 mm, top_z]) + edges(near: [63.4 mm, crest_y + 1.2 mm, top_z - 2.5 mm]), 2.5 mm)
+
+  // Low under the speaker box, with a level rim that the box stands on. A narrow lip runs on under the box's front right wall
+  sketch box_room_plan on xy(120 mm) {
+    box = rect(61.6 mm, 80.5 mm, center: [-32.85 mm, 42 mm], corner: [8.25 mm, 0, 8.25 mm, 8.25 mm]) - rect(19.75 mm, 11.23 mm, center: [-5.875 mm, 1.615 mm]) - circle(r: 13.75 mm, center: [-2 mm, 7.23 mm]) - (rect(6.25 mm, 6.25 mm, center: [-17.875 mm, 3.875 mm]) - circle(r: 5.25 mm, center: [-21 mm, 7 mm])) - (polygon([[-2 mm, 7.23 mm], [4 mm, 7.23 mm], [4 mm, 27.6 mm], [-10.3 mm, 27.6 mm]]) - circle(r: 8.25 mm, center: [-10.3 mm, 27.6 mm]))
+    left = rect(46 mm, 40 mm, center: [-40.9 mm, face_y + 19.95 mm])
+    front_left = rect(9 mm, 9 mm, center: [-59.4 mm, face_y + 4.45 mm])
+    back_right = rect(8 mm, 9 mm, center: [-9.5 mm, back_y - 3.5 mm])
+    // why: the wall runs on 3 mm round the box's back corner, so there is no gap to see in through
+    lip = rect(16 mm, 7.45 mm, center: [-9.9 mm, 8.375 mm])
+    room = box + left + front_left + back_right - lip
   }
-  tile_ribs = extrude(rib_plan, floor_t + tile_room)
-  sketch stop_plan on xy { stops = repeat(rect(8 mm, 1.4 mm), at: [[-46 mm, 1.1 mm], [12 mm, 1.1 mm], [46 mm, 1.1 mm]])
-    narrow = rect(4 mm, 1.4 mm, center: [-21 mm, 1.1 mm]) }
-  tile_stops = extrude(stop_plan, tile_z + 0.6 mm)
+  box_room = cut(box_room_plan, depth: 120 mm - deck_top)
+  // The key deck's soft edge runs on round the speaker box's corner, and tapers away under its side. It does the same on the right
+  soft_left = fillet(edges(near: [-63.4 mm, 30 mm, deck_top]), [2 mm, 1.9 mm, 0.9 mm, 0.3 mm, 0.3 mm], at: [[-63.4 mm, face_y, deck_top], [-63.4 mm, 4.6 mm, deck_top], [-63.4 mm, 6 mm, deck_top], [-63.4 mm, 8 mm, deck_top], [-63.4 mm, back_y - 8 mm, deck_top]], run_on: false)
+  soft_right = fillet(edges(near: [63.4 mm, 4 mm, deck_top]), [2 mm, 1.3 mm, 0.4 mm, 0.1 mm], at: [[63.4 mm, face_y, deck_top], [63.4 mm, 2.9 mm, deck_top], [63.4 mm, 4.2 mm, deck_top], [63.4 mm, face_y + 4 mm, deck_top]], run_on: false)
+  // rough: keys are 10 mm square and 11.5 mm tall over a 1.5 mm sheet, from the shop's listing
+  sketch key_plan on xy(deck_top + 1 mm) { keys = repeat(rect(11 mm, 11 mm, corner: 1.8 mm), at: grid(center: [0, -30 mm], count: [8, 4], step: [15 mm, 15 mm])) }
+  key_openings = cut(key_plan, depth: 6 mm)
 
-  // Hood that keeps the battery apart from the board's solder joints and the wires. It follows the cell, so the speaker box can pass over it
-  sketch hood_plan on yz(-51.8 mm) { hood = polygon([[61.6 mm, 0], [86 mm, 0], [86 mm, 17.1 mm], [79 mm, 24.1 mm], [71.9 mm, 25.3 mm], [65.8 mm, 22.5 mm], [61.6 mm, 16.6 mm]]) }
-  hood = extrude(hood_plan, 103.6 mm)
-  // Low pads and stops that hold the speaker box. The battery's left lead passes over the stops
-  sketch rest_plan on xy { rests = repeat(rect(3 mm, 20 mm), at: [[-50 mm, 42 mm], [-14 mm, 42 mm]]) }
-  rests = extrude(rest_plan, floor_t + 0.8 mm)
-  sketch stop2_plan on xy { stops = repeat(rect(8 mm, 2.2 mm), at: [[-50 mm, 58.8 mm], [-14 mm, 58.8 mm]]) }
-  box_stops = extrude(stop2_plan, 8 mm)
-  // Boss for the board's front left screw, which goes in from above
-  frame boss_seat = place(origin: [0, on_board(5 mm, -1.65 mm)[0], on_board(5 mm, -1.65 mm)[1]], z: [0, s, -c], x: [1, 0, 0])
-  sketch boss_plan on boss_seat { boss = circle(d: 6 mm, center: [-55 mm, 0]) }
-  board_boss = extrude(boss_plan, 5.6 mm)
-  frame boss_top = place(origin: [0, on_board(5 mm, -1.65 mm)[0], on_board(5 mm, -1.65 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
-  sketch boss_hole_plan on boss_top { hole = circle(d: 2.1 mm, center: [-55 mm, 0]) }
-  boss_hole = cut(boss_hole_plan, depth: 4.8 mm)
-  // Pillars under the board, below the panel's props, so a hand on the controls presses on the floor and not on the board
-  sketch pillar_plan on xy {
-    right = rect(4 mm, 3 mm, center: [29 mm, on_board(30.5 mm, -1.6 mm)[0]])
-    left = rect(3 mm, 3 mm, center: [0.6 mm, on_board(24.3 mm, -1.6 mm)[0]])
-  }
-  pillars = extrude(pillar_plan, 22 mm)
-  sketch pillar_top on yz(34 mm) { above = polygon([on_board(20 mm, -1.75 mm), on_board(38 mm, -1.75 mm), on_board(38 mm, 12 mm), on_board(20 mm, 12 mm)]) }
-  pillar_tops = cut(pillar_top, depth: 70 mm)
+  // The bottom sits in this step, so its seam only shows underneath
+  sketch step_plan on xy(2.35 mm) { step = rect(123.8 mm, back_y + 65 mm, center: [0, (back_y - 68 mm) / 2], corner: [6.5 mm, 6.5 mm, 2.5 mm, 6.5 mm]) }
+  bottom_step = cut(step_plan, depth: 5 mm)
+  // Thinner behind the battery, for the battery tray's own back wall
+  sketch bay_plan on xy(15.2 mm) { bay = rect(101 mm, 6 mm, center: [-3.9 mm, back_y - 4.5 mm]) }
+  bay_room = cut(bay_plan, depth: 20 mm)
+  // Bosses for the bottom's two back screws, and tabs for the speaker box's three
+  let back_pts = [[-57 mm, 73.2 mm], [57.2 mm, 71.7 mm]]
+  sketch back_boss_plan on xy(4.4 mm) { bosses = rect(6.6 mm, 6.4 mm, center: [-57.9 mm, 73.2 mm]) + rect(6.6 mm, 6.4 mm, center: [58 mm, 71.7 mm]) }
+  back_bosses = extrude(back_boss_plan, 8.6 mm)
+  let box_pts = [[-56.5 mm, 5.2 mm], [-57 mm, 35 mm], [-57 mm, 66 mm]]
+  sketch tab_plan on xy(8.6 mm) { tabs = rect(8.4 mm, 6 mm, center: [-57.4 mm, 5.2 mm]) + rect(8.4 mm, 7 mm, center: [-57.8 mm, 35 mm]) + rect(8.4 mm, 7 mm, center: [-57.8 mm, 66 mm]) }
+  tabs = extrude(tab_plan, deck_top - 8.6 mm)
+  sketch corner_fill_plan on xy(4.4 mm) { fill = rect(8 mm, 8 mm, center: [-59.4 mm, back_y - 4 mm]) - circle(r: 5.3 mm, center: [-55.4 mm, back_y - 8 mm]) }
+  corner_fill = extrude(corner_fill_plan, deck_top - 4.4 mm)
+  tidy = cut(corner_plan, outside: true)
+  sketch tab_hole_plan on xy(20 mm) { holes = repeat(circle(d: 2.8 mm), at: box_pts) }
+  tab_holes = cut(tab_hole_plan, depth: 14 mm)
+  // Room for those screws' heads under the tabs
+  sketch tab_head_plan on xy(8.6 mm) { heads = repeat(circle(d: 5.4 mm), at: box_pts) }
+  tab_heads = cut(tab_head_plan, depth: 4 mm)
 
-  // Battery door: opening, and screw blocks at both ends and at the front
-  sketch block_plan on xy { blocks = rect(10.4 mm, 15.6 mm, center: [-55.8 mm, 69.35 mm]) + rect(10.4 mm, 15.6 mm, center: [55.8 mm, 69.35 mm]) }
-  door_blocks = extrude(block_plan, 11.1 mm)
-  sketch front_block_plan on xy { block = rect(53.4 mm, 10.2 mm, center: [23.7 mm, 58.9 mm], corner: 2 mm) }
-  front_block = extrude(front_block_plan, 11.1 mm)
-  // why: 7.6 mm beyond each metal tab for the solder, a bent 18 AWG lead and, at the plus end, the fuse, then over 4 mm of plastic before the door's end screws
-  sketch hood_side on yz(50.6 mm) { room = polygon([[62.8 mm, -1 mm], [84.1 mm, -1 mm], [84.1 mm, 17.3 mm], [78.4 mm, 23 mm], [72 mm, 24.1 mm], [66.6 mm, 21.6 mm], [62.8 mm, 16.2 mm]]) }
-  battery_room = cut(hood_side, depth: 101.2 mm)
-  // Ways out for the leads at both ends, above the screw blocks
-  sketch lead_plan on yz(53 mm) { way = rect(12 mm, 9 mm, center: [72.4 mm, 16.1 mm], corner: 2 mm) }
-  lead_ways = cut(lead_plan, depth: 106 mm)
-  // Seat for the cell's temperature sensor, which stays in the case when the door comes off. Foam and tape over the bead press it on the cell
-  // rough: a bead of up to 4 mm, as on a 103AT-2
-  sketch sensor_ring_plan on xy(23.3 mm) { ring = circle(d: 8.6 mm, center: [14 mm, 72.6 mm]) }
-  sensor_ring = extrude(sensor_ring_plan, 5.3 mm)
-  sketch sensor_hole_plan on xy(29 mm) { bead = circle(d: 4.8 mm, center: [14 mm, 72.6 mm]) }
-  sensor_hole = cut(sensor_hole_plan, depth: 6.6 mm)
-  sketch sensor_slot_plan on xy(29 mm) { leads = rect(1.6 mm, 5 mm, center: [14 mm, 76 mm]) }
-  sensor_slot = cut(sensor_slot_plan, depth: 2.8 mm)
-  sketch tab_plan on xy(5.2 mm) { tabs = rect(14.7 mm, 12.9 mm, center: [-54.1 mm, 69.25 mm], corner: 1 mm) + rect(14.7 mm, 12.9 mm, center: [54.1 mm, 69.25 mm], corner: 1 mm) + rect(50.6 mm, 10 mm, center: [23.7 mm, 60.2 mm], corner: 1 mm) }
-  sketch front_recess_plan on xy(5.2 mm) { pocket = rect(50.6 mm, 8 mm, center: [23.7 mm, 59.2 mm], corner: 1 mm) }
-  front_recess = cut(front_recess_plan, depth: 10 mm)
-  tab_recess = cut(tab_plan, depth: 10 mm)
-  sketch door_hole_plan on xy(12 mm) { holes = repeat(circle(d: 2.6 mm), at: [[-57 mm, 70.2 mm], [57 mm, 70.2 mm]]) + repeat(circle(d: 2.1 mm), at: [[4 mm, 58.9 mm], [41 mm, 58.9 mm]]) }
-  door_holes = cut(door_hole_plan, depth: 20 mm)
+  // The control panel's inside, in the circuit board's own axes
+  // rough: 10 mm leaves 0.6 mm between the screen's plug and the USB socket if the screen module is 7.4 mm deep. Measure the module first
+  param gap = 10 mm in 9..14 mm "Panel underside to circuit board"
+  param thick = 3 mm in 2.4..4 mm "Panel thickness"
+  param clear = 0.3 mm in 0.15..0.5 mm "Clearance around each cap, per side"
+  param above = 3 mm in 2.5..5 mm "Cap sleeve end to circuit board"
+  // rough: where the picture sits on the module isn't published, so centred is a guess
+  param screen_x = 29 mm in 24..34 mm "Screen window centre, left to right"
+  param screen_y = 56 mm in 52..60 mm "Screen window centre, front to back"
+  let cap_w = 8 mm
+  let hole_w = cap_w + 2 * clear
+  let lug_l = cap_w + 2.4 mm
+  let caps_at = [[8 mm, 29 mm], [22 mm, 29 mm], [36 mm, 29 mm], [50 mm, 29 mm]]
 
-  // Pockets for the key deck's three tenons, with their screws from below
-  let front_pts = [[-45 mm, -64.4 mm], [0, -64.4 mm], [45 mm, -64.4 mm]]
-  sketch pocket_plan on xy(deck_rim) { pockets = repeat(rect(9.6 mm, 5.2 mm, corner: 0.8 mm), at: front_pts) }
-  front_pockets = cut(pocket_plan, depth: 3.5 mm)
-  // Pads and screws under the front posts of the tower and the panel
-  let post_pts = [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm], [0, 5.2 mm], [56 mm, 5.2 mm]]
-  sketch pad_plan on xy { pads = repeat(circle(d: 7 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
-  pads = extrude(pad_plan, 4.2 mm)
-  sketch rest_pad_plan on xy { pad = circle(d: 7 mm, center: [-12 mm, 5.2 mm])
-    collars = circle(d: 7 mm, center: [-20.4 mm, 5.2 mm]) + circle(d: 7 mm, center: [-56 mm, 5.2 mm]) }
-  rest_pad = extrude(rest_pad_plan, 4.4 mm)
-  // why: the tower's own posts would catch the key deck as it slides on square to the panel, so these stand on the base
-  sketch tall_plan on xy { posts = repeat(circle(d: 5.6 mm), at: [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm]]) }
-  tall_posts = extrude(tall_plan, 13.3 mm)
-  sketch tall_hole_plan on xy(14 mm) { holes = repeat(circle(d: 2.8 mm), at: [[-56 mm, 5.2 mm], [-21 mm, 5.2 mm]]) }
-  tall_holes = cut(tall_hole_plan, depth: 20 mm)
-  sketch hole_plan on xy(deck_rim) { holes = repeat(circle(d: 2.8 mm), at: front_pts) + repeat(circle(d: 2.8 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
-  screw_holes = cut(hole_plan, depth: 30 mm)
-  sketch head_plan on xy(2 mm) { heads = repeat(circle(d: 5.2 mm), at: front_pts) + repeat(circle(d: 5.2 mm), at: post_pts) }
-  screw_heads = cut(head_plan, depth: 30 mm)
+  frame on_face_0 = place(origin: [0, on_board(0, gap + 0.5 mm)[0], on_board(0, gap + 0.5 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame on_face_1 = place(origin: [0, on_board(0, gap + thick)[0], on_board(0, gap + thick)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame on_face_2 = place(origin: [0, on_board(0, gap)[0], on_board(0, gap)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame on_face_3 = place(origin: [0, on_board(0, gap + 0.8 mm)[0], on_board(0, gap + 0.8 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame on_face_4 = place(origin: [0, on_board(0, 9 mm)[0], on_board(0, 9 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  // Sleeves that keep the caps upright
+  sketch sleeve_plan on on_face_0 { sleeves = repeat(rect(hole_w + 2.4 mm, lug_l + 2 * clear + 2.4 mm, corner: 1.5 mm), at: caps_at) }
+  sleeves = extrude(sleeve_plan, gap + 0.5 mm - above, down: true)
+  // Posts that the board screws to, from below. Two are flattened to clear the caps beside them
+  sketch post_plan on on_face_0 { posts = repeat(rect(7.4 mm, 7.4 mm, corner: 1 mm), at: [[56.4 mm, 6 mm]])
+    side_posts = rect(5.3 mm, 6 mm, center: [57.15 mm, 30.5 mm], corner: 0.8 mm) + rect(5.2 mm, 6 mm, center: [1.05 mm, 29.5 mm], corner: 0.8 mm) }
+  posts = extrude(post_plan, gap + 0.5 mm, down: true)
+  // Props that press on the board above the bottom's two pillars, for a hand leaning on the panel
+  // why: they stand ahead of the battery, so the load goes to the desk and never through the pack
+  sketch prop_plan on on_face_0 { props = rect(8 mm, 3.4 mm, center: [29 mm, 7.5 mm], corner: 0.6 mm) + rect(3 mm, 4 mm, center: [0.6 mm, 7 mm], corner: 0.6 mm) }
+  prop = extrude(prop_plan, gap + 0.4 mm, down: true)
+  // A deep block across the panel with the caps' wells in it, for a hand leaning on the controls
+  // why: a 3 mm panel alone broke at a quarter of the load it should take
+  sketch block_plan on on_face_0 { block = polygon([[-1.75 mm, 22 mm], [61 mm, 22 mm], [61 mm, 35.95 mm], [-1.75 mm, 35.95 mm]]) + rect(15.6 mm, 14.5 mm, center: [29 mm, 15 mm]) }
+  block = extrude(block_plan, gap + 0.5 mm - above, down: true)
+  // Bar behind the glass, tying the frame's top edge to the back wall
+  sketch bar_plan on on_face_0 { bar = rect(62.8 mm, 2 mm, center: [29.4 mm, 75.8 mm]) }
+  bar = extrude(bar_plan, 1.5 mm, down: true)
+  // Caps: openings in the face, and wells for their lugs
+  sketch opening_plan on on_face_1 { openings = repeat(rect(hole_w, hole_w, corner: 1.5 mm + clear), at: caps_at) }
+  openings = cut(opening_plan, depth: thick)
+  sketch well_plan on on_face_2 { wells = repeat(rect(hole_w, lug_l + 2 * clear, corner: 0.5 mm), at: caps_at) }
+  wells = cut(well_plan, depth: gap - above)
+  // The screen's glass drops into a shallow recess behind its window
+  sketch window_plan on on_face_1 { window = rect(56 mm, 28.5 mm, center: [screen_x, screen_y], corner: 1.5 mm) }
+  window = cut(window_plan, depth: 3.5 mm)
+  // rough: glass of 60.5 x 37 mm, centred on the module
+  sketch glass_plan on on_face_3 { recess = rect(61.6 mm, 37.6 mm, center: [28.75 mm, 56 mm]) }
+  glass_recess = cut(glass_plan, depth: 0.8 mm)
+  // Encoder shafts. why: the holes are longer toward the front, so the board can come in 1.6 mm forward and slide back into the rear openings. The knobs hide them
+  sketch shaft_plan on on_face_1 { shafts = repeat(slot(from: [0, 13.4 mm], to: [0, 15 mm], width: 9 mm), at: [[14 mm, 0], [44 mm, 0]]) }
+  shafts = cut(shaft_plan, depth: 3.5 mm)
 
-  // Slot that the panel's back edge hooks into
-  frame slot_seat = place(origin: [0, on_board(0, 12 mm)[0], on_board(0, 12 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
-  sketch slot_plan on slot_seat { slot = rect(52.6 mm, 4 mm, center: [30 mm, 76 mm]) }
-  panel_slot = cut(slot_plan, depth: 1.9 mm)
+  // Tongue along the panel's left edge. It slides into a groove in the speaker box, so each holds the other
+  frame tongue_face = place(origin: [0, on_board(0, 12.8 mm)[0], on_board(0, 12.8 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  sketch tongue_plan on tongue_face { tongue = polygon([[-3.75 mm, 29.75 mm], [-0.5 mm, 28 mm], [-0.5 mm, 75.4 mm], [-3.05 mm, 75.4 mm], [-3.05 mm, 57 mm], [-3.75 mm, 56.25 mm]]) }
+  tongue = extrude(tongue_plan, 1.6 mm, down: true)
+  // Its front end is thicker, for a hand by the left knob
+  sketch tongue_front_plan on tongue_face { front = polygon([[-3.75 mm, 27 mm], [-0.5 mm, 26 mm], [-0.5 mm, 36 mm], [-3.75 mm, 36 mm]]) }
+  tongue_front = extrude(tongue_front_plan, 4.8 mm, down: true)
+  // Upright tongue on the back wall's end, in a slot in the speaker box's corner. It keeps the wall from tipping forward
+  sketch hook_plan on xy(15.3 mm) { hook = polygon([[-6.6 mm, 78.6 mm], [-2.05 mm, 78.6 mm], [-2.05 mm, 80 mm], [-6.6 mm, 80 mm]]) }
+  hook = extrude(hook_plan, 27.5 mm)
+  // Thicker back wall below the circuit board, so it doesn't tip forward
+  sketch pad_side on yz(-2.05 mm) { pad = polygon([[78.2 mm, 15.2 mm], [80 mm, 15.2 mm], [80 mm, 41 mm], [79.3 mm, 41 mm], [78.2 mm, 39 mm]]) }
+  back_pad = extrude(pad_side, 62.8 mm)
+  // M2.5 screw holes in the board posts and the rear tenons
+  sketch m25_plan on on_face_4 { holes = repeat(circle(d: 2.1 mm), at: [[56.5 mm, 6 mm], [56.8 mm, 30.5 mm], [1.2 mm, 29.5 mm]]) }
+  board_screws = cut(m25_plan, depth: 9 mm)
+  // Room for the speaker's plug on the narrow strip of the board
+  frame plug_face = place(origin: [0, on_board(0, 11.8 mm)[0], on_board(0, 11.8 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  sketch speaker_plug_plan on plug_face { room = rect(12 mm, 11 mm, center: [-20 mm, 5.5 mm], corner: 2 mm) }
+  speaker_plug_room = cut(speaker_plug_plan, depth: 1.8 mm)
+  // Two upright posts down to the bottom, so leaning on the front edge goes straight to the desk
+  sketch foot_plan on xy(4.4 mm) { feet = repeat(circle(d: 5.6 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
+  feet = extrude(foot_plan, 20 mm)
+  // Screw holes for the bottom: three in the front wall, two in the posts and two at the back
+  let front_pts = [[-45 mm, -62.9 mm], [0, -62.9 mm], [45 mm, -62.9 mm]]
+  sketch pad_room_plan on xy(4.4 mm) { pads = repeat(circle(d: 7.6 mm), at: front_pts) }
+  pad_room = cut(pad_room_plan, depth: 10 mm)
+  sketch front_hole_plan on xy(11 mm) { holes = repeat(circle(d: 2.1 mm), at: front_pts) + repeat(circle(d: 2.1 mm), at: back_pts) }
+  front_holes = cut(front_hole_plan, depth: 12 mm)
+  sketch post_hole_plan on xy(15 mm) { holes = repeat(circle(d: 2.1 mm), at: [[0, 5.2 mm], [56 mm, 5.2 mm]]) }
+  post_holes = cut(post_hole_plan, depth: 12 mm)
 
   // Openings in the sloping back, big enough for the plug bodies, so knocks land on the case and not the solder
   frame rear = place(origin: [0, on_board(79 mm, 0)[0], on_board(79 mm, 0)[1]], z: [0, c, s], x: [-1, 0, 0])
@@ -155,39 +188,46 @@ part "Base tray" {
   // A dished finger scoop, so a fingertip can reach the small power lever
   sketch scoop_plan on rear { scoop = rect(14 mm, 9 mm, center: [-40 mm, 0.9 mm], corner: 3 mm) }
   scoop = cut(scoop_plan, depth: 1.4 mm, draft: 45 deg)
-  // Two screws from behind that hold the speaker tower
-  frame rear_bay = place(origin: [0, on_board(tower_back, 0)[0], on_board(tower_back, 0)[1]], z: [0, c, s], x: [-1, 0, 0])
-  sketch tower_hole_plan on rear_bay { holes = repeat(circle(d: 2.8 mm), at: [[56 mm, 6.5 mm], [13.6 mm, 6.5 mm]]) }
-  tower_holes = cut(tower_hole_plan, depth: 3.5 mm)
-  sketch tower_head_plan on rear_bay { heads = repeat(circle(d: 5.2 mm), at: [[56 mm, 6.5 mm], [13.6 mm, 6.5 mm]]) }
-  tower_heads = cut(tower_head_plan, depth: 0.9 mm)
-  // Air for the electronics, and a way out for gas if the cell ever vents
-  sketch vent_plan on xy(5 mm) { slots = repeat(slot(from: [0, 41 mm], to: [0, 52 mm], width: 2.2 mm), at: row(from: [14 mm, 0], to: [50 mm, 0], count: 7)) }
-  vents = cut(vent_plan, depth: 20 mm)
-
-  // The main board's place: z is out of its front face
   frame o = place(origin: [0, board_y, board_z], z: [0, -s, c], x: [1, 0, 0])
-  // 1.5 mm lower, for the rubber feet
   frame desk = place(origin: [0, 0, -1.5 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame straight = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
   frame foot_0 = place(origin: [-54 mm, -48 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
   frame foot_1 = place(origin: [54 mm, -48 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
-  frame foot_2 = place(origin: [56 mm, 81 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
-  frame foot_3 = place(origin: [-56 mm, 81 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_2 = place(origin: [50 mm, 73 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_3 = place(origin: [-47 mm, 73 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_4 = place(origin: [-28 mm, 32 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_6 = place(origin: [20 mm, 32 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame foot_5 = place(origin: [2 mm, 71 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
   frame tile_l = place(origin: [-30 mm, 0, tile_z], z: [0, 0, 1], x: [1, 0, 0])
   frame tile_r = place(origin: [30 mm, 0, tile_z], z: [0, 0, 1], x: [1, 0, 0])
-  frame deck_seat = place(origin: [0, 0, tile_z], z: [0, 0, 1], x: [1, 0, 0])
-  frame door_seat = place(origin: [0, 75.7 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame sensor_seat = place(origin: [14 mm, 72.6 mm, 24.25 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame plug_seat = place(origin: [30 mm, 28 mm, floor_t], z: [0, 0, 1], x: [1, 0, 0])
-  frame front_0 = place(origin: [-45 mm, -64.4 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame front_1 = place(origin: [0, -64.4 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame front_2 = place(origin: [45 mm, -64.4 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame post_0 = place(origin: [-56 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame post_3 = place(origin: [-21 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
-  frame board_left = place(origin: [-55 mm, on_board(5 mm, 0)[0], on_board(5 mm, 0)[1]], z: [0, s, -c], x: [1, 0, 0])
-  frame back_l = place(origin: [-56 mm, on_board(tower_back - 0.9 mm, 6.5 mm)[0], on_board(tower_back - 0.9 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
-  frame back_r = place(origin: [-13.6 mm, on_board(tower_back - 0.9 mm, 6.5 mm)[0], on_board(tower_back - 0.9 mm, 6.5 mm)[1]], z: [0, -c, -s], x: [1, 0, 0])
+  frame pack_seat = place(origin: [-4.25 mm, 48.55 mm, 2.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame sensor_seat = place(origin: [6 mm, 54.7 mm, 13.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame fuse_seat = place(origin: [26 mm, 9.5 mm, 4.5 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame plug_seat = place(origin: [52.6 mm, 36.2 mm, 6.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame insert_0 = place(origin: [-20 mm, 12.7 mm, 3.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_0 = place(origin: [-20 mm, 12.7 mm, 10 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame insert_1 = place(origin: [8 mm, 12.7 mm, 3.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_1 = place(origin: [8 mm, 12.7 mm, 10 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame insert_2 = place(origin: [-57 mm, 16.7 mm, 3.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_2 = place(origin: [-57 mm, 16.7 mm, 10 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame insert_3 = place(origin: [48.2 mm, 71.9 mm, 3.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_3 = place(origin: [48.2 mm, 71.9 mm, 10 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame insert_4 = place(origin: [-57 mm, 50 mm, 3.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lid_4 = place(origin: [-57 mm, 50 mm, 10 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame front_0 = place(origin: [-45 mm, -62.9 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_1 = place(origin: [0 mm, -62.9 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame front_2 = place(origin: [45 mm, -62.9 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame back_0 = place(origin: [-57 mm, 73.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame back_1 = place(origin: [57.2 mm, 71.7 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame post_1 = place(origin: [0, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
   frame post_2 = place(origin: [56 mm, 5.2 mm, 2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame cube_0 = place(origin: [-56.5 mm, 5.2 mm, 8.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame cube_1 = place(origin: [-57 mm, 35 mm, 8.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame cube_2 = place(origin: [-57 mm, 66 mm, 8.6 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame under_0 = place(origin: [-55 mm, on_board(5 mm, -1.6 mm)[0], on_board(5 mm, -1.6 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame under_1 = place(origin: [56.5 mm, on_board(6 mm, -1.6 mm)[0], on_board(6 mm, -1.6 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame under_2 = place(origin: [56.8 mm, on_board(30.5 mm, -1.6 mm)[0], on_board(30.5 mm, -1.6 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  frame under_3 = place(origin: [1.2 mm, on_board(29.5 mm, -1.6 mm)[0], on_board(29.5 mm, -1.6 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
+  // why: on its back, the layers run across the panel, the strong way for a hand leaning on the controls
+  frame print_bed = place(origin: [0, back_y, 20 mm], z: [0, 1, 0], x: [1, 0, 0])
 }

@@ -1,0 +1,75 @@
+partdown 3
+part "Bottom" {
+  material "PETG"
+  color "#d8cfbb"
+  made by print(walls: 4, infill: 60)
+  warning "Print it in flame-rated (UL94 V-0) PETG, because it surrounds the battery"
+  // The whole bottom of the case, with the battery on it. z = 0 is the desk side, and x and y are the case's own
+  use base = part("base.part")
+  let c = cos(base.tilt)
+  let s = sin(base.tilt)
+  let on_board = formula(v, w, is: [base.board_y + v * c - w * s, base.board_z + v * s + w * c])
+  let floor_t = base.floor_t
+  sketch plan on xy { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: [6.25 mm, 6.25 mm, 2.25 mm, 6.25 mm]) }
+  plate = extrude(plan, floor_t)
+  // Ribs under the key tiles, so hard playing doesn't bend them, and low stops behind them
+  sketch rib_plan on xy {
+    side_ribs = repeat(rect(2.8 mm, 8 mm), at: [[-59 mm, -52 mm], [-59 mm, -30 mm], [59 mm, -30 mm], [59 mm, -52 mm]])
+    front_ribs = repeat(rect(8 mm, 2.8 mm), at: [[-45 mm, -59 mm], [-15 mm, -59 mm], [15 mm, -59 mm], [45 mm, -59 mm]])
+    rear_ribs = repeat(rect(8 mm, 2.4 mm), at: [[-46 mm, -4 mm], [-12 mm, -4 mm], [12 mm, -4 mm], [46 mm, -4 mm]])
+    middle = rect(9 mm, 2.4 mm, center: [0, -52 mm])
+  }
+  tile_ribs = extrude(rib_plan, floor_t + base.tile_room)
+  sketch stop_plan on xy { stops = repeat(rect(8 mm, 1.4 mm), at: [[-46 mm, 1.1 mm], [12 mm, 1.1 mm], [46 mm, 1.1 mm]])
+    narrow = rect(4 mm, 1.4 mm, center: [-21 mm, 1.1 mm]) }
+  tile_stops = extrude(stop_plan, 7.4 mm)
+  // The battery bay, drawn whole. The bottom has its walls up to 8 mm, and the lid has the rest
+  sketch bay_side on yz(-53 mm) { bay = polygon([[16.4 mm, 0], [80.2 mm, 0], [80.2 mm, 11.6 mm], [78.4 mm, 14.8 mm], [20.3 mm, 14.8 mm], [16.4 mm, 13 mm]]) }
+  bay = extrude(bay_side, 97.4 mm)
+  sketch plug_bay_plan on xy { box = rect(16.3 mm, 51.7 mm, center: [52.15 mm, 42.25 mm]) }
+  plug_bay = extrude(plug_bay_plan, 13 mm)
+  sketch top_plan on xy(20 mm) { off = rect(130 mm, 90 mm, center: [0, 48 mm]) }
+  top_off = cut(top_plan, depth: 12 mm)
+  sketch pack_room_side on yz(42.9 mm) { room = polygon([[17.8 mm, floor_t], [79.3 mm, floor_t], [79.3 mm, 11.4 mm], [77.6 mm, 13.4 mm], [20.8 mm, 13.4 mm], [17.8 mm, 12.2 mm]]) }
+  pack_room = cut(pack_room_side, depth: 94.4 mm)
+  sketch plug_room_plan on xy(12 mm) { room = rect(15 mm, 48.9 mm, center: [51.8 mm, 42.25 mm]) }
+  plug_room = cut(plug_room_plan, depth: 12 mm - floor_t)
+  // The leads' way from the pack to the plug, and the board leads' way out at the front
+  sketch lead_way_plan on yz(46 mm) { way = rect(22 mm, 10 mm - floor_t, center: [48.7 mm, (10 mm + floor_t) / 2]) }
+  lead_way = cut(lead_way_plan, depth: 4 mm)
+  frame out_face = place(origin: [0, 19.4 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch out_plan on out_face { way = rect(9.6 mm, 5.4 mm, center: [-52.6 mm, 9.2 mm], corner: 1 mm) }
+  out_way = cut(out_plan, depth: 6 mm)
+  // Bosses with threaded inserts for the battery lid, all outside the pack's outline
+  // rough: 3.6 mm holes suit most M2.5 x 4 mm heat-set inserts. Check the maker's figure
+  let lid_pts = [[-20 mm, 12.7 mm], [8 mm, 12.7 mm], [-57 mm, 16.7 mm], [48.2 mm, 71.9 mm], [-57 mm, 50 mm]]
+  sketch boss_plan on xy { bosses = repeat(circle(d: 7.2 mm), at: lid_pts) + rect(7.2 mm, 5 mm, center: [-20 mm, 14.4 mm]) + rect(7.2 mm, 5 mm, center: [8 mm, 14.4 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 16.7 mm]) + rect(5 mm, 7.2 mm, center: [45.9 mm, 71.9 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 50 mm]) }
+  bosses = extrude(boss_plan, 8 mm)
+  sketch insert_plan on xy(8 mm) { holes = repeat(circle(d: 3.6 mm), at: lid_pts) }
+  insert_holes = cut(insert_plan, depth: 4.6 mm)
+  // Pillars under the board, ahead of the battery, so a hand on the controls presses on the desk and never on the pack
+  sketch pillar_plan on xy { pillars = rect(3 mm, 2.6 mm, center: [29 mm, 14.9 mm]) + rect(3 mm, 2.6 mm, center: [0.6 mm, 14.9 mm]) }
+  pillars = extrude(pillar_plan, 20 mm)
+  sketch pillar_top on yz(34 mm) { above = polygon([on_board(0, -1.75 mm), on_board(34 mm, -1.75 mm), on_board(34 mm, 20 mm), on_board(0, 20 mm)]) }
+  pillar_tops = cut(pillar_top, depth: 40 mm)
+  // Seven screws hold the bottom on
+  let screw_pts = [[-45 mm, -62.9 mm], [0, -62.9 mm], [45 mm, -62.9 mm], [0, 5.2 mm], [56 mm, 5.2 mm], [-57 mm, 73.2 mm], [57.2 mm, 71.7 mm]]
+  sketch pad_plan on xy { pads = repeat(circle(d: 6.4 mm), at: screw_pts) }
+  pads = extrude(pad_plan, 4.2 mm)
+  sketch trim_plan on xy(30 mm) { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: [6.25 mm, 6.25 mm, 2.25 mm, 6.25 mm]) }
+  trim = cut(trim_plan, outside: true)
+  sketch hole_plan on xy(10 mm) { holes = repeat(circle(d: 2.8 mm), at: screw_pts) }
+  screw_holes = cut(hole_plan, depth: 20 mm)
+  sketch head_plan on xy(2 mm) { heads = repeat(circle(d: 5.2 mm), at: screw_pts) }
+  screw_heads = cut(head_plan, depth: 10 mm)
+  // Air for the electronics
+  sketch vent_plan on xy(5 mm) { slots = repeat(slot(from: [0, 7 mm], to: [0, 12 mm], width: 2 mm), at: [[17 mm, 0], [21 mm, 0], [25 mm, 0], [29 mm, 0], [33 mm, 0]]) }
+  vents = cut(vent_plan, depth: 20 mm)
+  // A way out for gas, from the plug's bay and not toward the speaker box
+  sketch gas_plan on xy(5 mm) { slots = repeat(slot(from: [0, 55.7 mm], to: [0, 63.7 mm], width: 2 mm), at: row(from: [47.5 mm, 0], to: [57.5 mm, 0], count: 4)) }
+  gas_vents = cut(gas_plan, depth: 10 mm)
+  sketch words_plan on plate.bottom { line_1 = text("LiPo 1S 3.7V 6000mAh", height: 6 mm, font: bold, at: [-4 mm, -44.7 mm], align: center) + text("PROTECTED", height: 6 mm, font: bold, at: [-4 mm, -54.7 mm], align: center) }
+  words = cut(words_plan, depth: 0.3 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

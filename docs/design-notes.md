@@ -12,30 +12,36 @@ Why the board is the way it is, and what is left to do. Nothing here has been te
 
 ## Speaker
 
-One mono 2" driver in its own sealed, printed cup (`case/enclosure/speaker_cup.stl`).
-It is shaped around the battery, with about the same air volume as the original box in `case/speaker_cup.scad`.
+One mono 2" driver in its own sealed, printed box (`case/enclosure/tower.stl` and `grille.stl`). It fires straight up, to
+share the sound around a table. The box holds about 81 cc of air, against about 73 cc in the first tower, so it
+should lose no bass.
 
 | Option | Low end (calculated) | Why not |
 |---|---|---|
-| **One Dayton DMA58 (chosen)** | about 255 Hz | |
-| Two DMA58s, stereo | about 255 Hz | Needs a taller case, for little stereo width at this spacing |
+| **One Dayton DMA58 (chosen)** | about 280 Hz | |
+| Two DMA58s, stereo | about 280 Hz | Needs a taller case, for little stereo width at this spacing |
 | Two small enclosed speakers plus a 2.5" woofer | about 120 Hz | Third amp, a 0.3 litre sealed chamber and a case over 50 mm thick |
 
 - Headphones are still stereo. The speaker amp mixes left and right.
-- A separate cup means a leak only costs a reprint of the cup, not the case.
+- Earlier notes said 255 Hz, which forgot the space the speaker itself takes up.
+- A separate box means a leak only costs a reprint of the box, not the case.
 - The first builds use the 8 ohm DMA58-8. The 4 ohm DMA58-4 has the same frame, screw holes and depth, so it is a
   straight swap later. The 8 ohm version is about 4 dB quieter on this board.
 
 ## Power
 
-- **Battery:** a protected Samsung 35E 18650 cell, rated for 8 A, with a protection circuit that cuts off at 10 A.
-  Peak draw is estimated at 5 A with bright LEDs and loud audio, more than the flat LiPo packs we looked at allow.
-- **No reverse-battery protection.** A cell put in backwards could destroy the board. This is the first thing to
+- **Battery:** a protected Jauch LP906090JH flat LiPo, 6,000 mAh and rated for 6 A. Peak draw is estimated at 5 A with
+  bright LEDs and loud audio. It replaced a Samsung 35E 18650, whose holder made the case taller and may not have fitted
+  a protected cell.
+- **Plug:** an XT30 pair on short leads, so a new battery needs no soldering in the case.
+- **No reverse-battery protection.** A battery wired backwards could destroy the board. This is the first thing to
   improve in a second version.
-- **Battery leads** have a 7 A fuse at the holder, because the board's 5 A fuse does not protect the wiring before it.
-- **Cell temperature:** a 103AT-2 thermistor on the cell replaces the fixed `R_TS`, which left the charger unable to
-  tell if the cell was too hot or cold.
-- **Charging:** about 0.9 A at most. Input current starts at a 500 mA USB limit, and firmware can raise it to about 1.3 A.
+- **Battery leads** have a 7 A fuse on the board's side of the plug, because the board's 5 A fuse does not protect the
+  wiring before it. The pack's own circuit protects the short leads on the battery's side.
+- **Battery temperature:** a TDK B57164K0103J000 thermistor on the battery replaces the fixed `R_TS`, which left the
+  charger unable to tell if it was too hot or cold. Charging should stop at about 5 and 45 °C. The charger's thresholds
+  still need checking in its datasheet.
+- **Charging:** about 0.9 A at most, so a full charge takes about 8 hours. Input current starts at a 500 mA USB limit, and firmware can raise it to about 1.3 A.
 - **On/off:** the slide switch enables both 5 V boosts. One feeds the Teensy, Trellis and OLED, the other the speaker amp.
 - **Power copper** is drawn by hand in `src/PowerCopper.tsx`, because the autorouter narrowed the battery path to
   0.12 mm and the design checks did not notice.
@@ -54,7 +60,13 @@ It is shaped around the battery, with about the same air volume as the original 
 
 - The Trellis tiles sit lower than the board and connect by wires, so the keys are as low as possible.
 - The board, controls and display tilt 25 degrees. This shows the buttons over the knobs and makes room for the battery.
-- The speaker face is parallel to the controls and only as high as its air volume needs. It points mostly upwards as a result.
+- The speaker box is a plain upright box that fills the space beside the controls, scooped to clear the left knob. It is
+  only as high as its air volume needs.
+- The case is one shell with a removable bottom, so few seams show, and the bottom gives access to both the parts and the
+  battery.
+- The speaker box helps hold up the control panel, through a tongue and groove and a hook at the back. Keep these if you
+  reshape either part: without them a hand on the panel broke the case in simulation.
+- The case prints on its back, so its layers run across the panel. Printed on its side, it was much weaker.
 - An XTAR MC1 was considered as the battery holder and rejected: it only charges, and would not protect the board.
 
 ## Controls and display

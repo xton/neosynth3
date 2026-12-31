@@ -3,10 +3,10 @@ part "Temperature sensor" {
   material "Epoxy" (density: 1800 kg/m3)
   color "#2f3338"
   bought
-  designation "10 k thermistor on two leads, 103AT-2 type"
-  // rough: a round bead of 3.6 mm. Its leads run to the pads of R_TS on the main board
-  sketch plan on xy(-1.8 mm) { bead = circle(d: 3.6 mm) }
-  bead = extrude(plan, 3.6 mm)
-  round_ends = fillet(edges(bead.top + bead.bottom), 1.6 mm)
+  designation "10 k thermistor with a B value of 4300 K, TDK B57164K0103J000. Not a 103AT-2, which lets the pack charge too hot"
+  // Largest listed size: a disc 5.5 mm across and 5 mm thick, lying flat. Sleeve its bare leads. They run to the pads of R_TS on the main board
+  sketch plan on xy { disc = circle(d: 5.5 mm) }
+  disc = extrude(plan, 5 mm)
+  round_ends = fillet(edges(disc.top + disc.bottom), 0.8 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

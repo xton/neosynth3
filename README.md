@@ -14,7 +14,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 - Two Adafruit 3954 NeoTrellis tiles joined to the board edge
 - One USB-C port for charging and Teensy data
 - Li-ion charging and power path (BQ24074), fuel gauge (MAX17048), two 5 V boosts (TPS61023)
-- Mono speaker: MAX98357A amp and a 2" Dayton DMA58 in a printed sealed cup
+- Mono speaker: MAX98357A amp and a 2" Dayton DMA58 in a printed sealed box
 - Stereo headphones: SGTL5000
 - 2.42" SPI OLED, two encoders, four buttons, slide power switch
 
@@ -28,7 +28,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 | `docs/schematic/` | Schematic sheets |
 | `docs/pcb/` | Last known-good routed board, with Gerbers, BOM and placement files |
 | `docs/design-notes.md` | Design decisions, Teensy pin map and what is left to do |
-| `case/enclosure/` | [Complete case](case/enclosure/README.md), including its own speaker cup and button caps |
+| `case/enclosure/` | [Complete case](case/enclosure/README.md), including its own speaker box and button caps |
 | `case/` | Earlier standalone speaker cup and [button cap test panel](case/button_caps/README.md) |
 
 ## Build
@@ -59,13 +59,12 @@ JLCPCB assembles the surface-mount parts. For each synth you also need:
 | Bourns PEC11R-4215F-S0024 encoder | 2 | With detents. The PEC11R-4015F in `imports/` has none |
 | Knob, 6 mm D-shaft | 2 | 18 mm wide or less, such as Davies 1231-M |
 | Waveshare 2.42" OLED module | 1 | SSD1309, SPI |
-| Dayton DMA58-8 speaker | 1 | Or the louder 4 ohm DMA58-4, which fits the same cup |
+| Dayton DMA58-8 speaker | 1 | Or the louder 4 ohm DMA58-4, which fits the same box |
 | JST-PH 2-pin cable | 1 | For the speaker, such as Adafruit 261 |
-| Protected 18650 cell | 1 | Samsung 35E, rated for 8 A |
-| Keystone 1042P holder | 1 | Try the cell first: Keystone's drawing gives about 68.9 mm inside. Wire it with about 18 AWG |
-| Littelfuse 0251007.MXL fuse | 1 | 7 A, in the battery's + lead at the holder |
-| Semitec 103AT-2 thermistor | 1 | On the cell, replacing `R_TS` |
-| XT30U connector pair | 1 | On short leads. The case has no room for an XT30PW-M30 on the board |
+| Jauch LP906090JH battery | 1 | Flat 6,000 mAh LiPo with a protection circuit. Rated for 6 A |
+| Littelfuse 0251007.MXL fuse | 1 | 7 A, in the battery's + lead, on the board's side of the plug |
+| TDK B57164K0103J000 thermistor | 1 | 10k, 5%. On the battery, replacing `R_TS`. The J matters: K is the 10% version |
+| XT30U connector pair | 1 | On short leads, so the battery unplugs. The case has no room for an XT30PW-M30 on the board |
 
 ## Fitting the Teensy
 
@@ -85,8 +84,8 @@ absorb that. Correcting it in the source reroutes the board, and all 10 position
 - Upload the files in `docs/pcb/jlcpcb/`. `cpl.csv` has two hand corrections that a fresh tscircuit export loses:
   `J_HP` Y is 68.475 (not 69.100) and `LED_CHG` rotation is 180 (not 0).
 - Check every part JLCPCB matches, and the pin 1 and polarity marks in its placement preview.
-- Check XT30 polarity against the battery lead with a meter, and mark + and - on the battery holder. The board has no
-  reverse-battery protection, so a backwards cell could destroy it.
+- Check XT30 polarity against the battery lead with a meter, every time you fit a new battery. The board has no
+  reverse-battery protection, so a backwards battery could destroy it.
 - Match the OLED wires by signal name.
 - Close the A0 jumper on one Trellis tile. Never bridge SJ4 to VIN.
 - Never connect the Teensy's own USB port while the synth is on.

@@ -4,9 +4,9 @@ part "Battery plug pair" {
   color "#e3b62c"
   bought
   designation "XT30 plug and socket on 18 AWG leads"
-  // why: the board's own upright connector would lift the panel 7 mm behind the keys, so short leads are soldered to its holes instead
+  // why: the pack carries the half with recessed contacts, so its live leads can't touch anything when unplugged
   // rough: 27 x 10.2 x 5.2 mm when joined
-  sketch plan on xy { pair = rect(27 mm, 10.2 mm, corner: 1 mm) }
+  sketch plan on xy { pair = rect(10.2 mm, 27 mm, corner: 1 mm) }
   pair = extrude(plan, 5.2 mm)
   frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

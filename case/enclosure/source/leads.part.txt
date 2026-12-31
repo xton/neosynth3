@@ -1,0 +1,14 @@
+partdown 3
+part "Battery leads" {
+  material "Copper wire" (density: 4000 kg/m3)
+  color "#c8433a"
+  bought
+  designation "The pack's own 18 AWG leads, trimmed to about 45 mm, and the board's pair, with heat-shrink over every joint"
+  // The base's own axes. rough: 2.2 mm over the insulation. The leads lie loose, so this is one way they can fold
+  pack_plus = tube(along: [[42.6 mm, 50.7 mm, 5.3 mm], [46.4 mm, 50.7 mm, 5.3 mm], [46.4 mm, 63.3 mm, 6.5 mm], [55.1 mm, 63.3 mm, 9.3 mm], [55.1 mm, 49.9 mm, 9.3 mm]], d: 2.2 mm, bend: 3 mm)
+  pack_minus = tube(along: [[42.6 mm, 46.7 mm, 3.5 mm], [49 mm, 46.7 mm, 3.5 mm], [49 mm, 59.2 mm, 5 mm], [50.1 mm, 59.2 mm, 9.3 mm], [50.1 mm, 49.9 mm, 9.3 mm]], d: 2.2 mm, bend: 1.6 mm)
+  board_plus = tube(along: [[55.1 mm, 22.5 mm, 9.3 mm], [55.1 mm, 12 mm, 10.6 mm], [38.4 mm, 12 mm, 10.6 mm], [38.4 mm, 9.5 mm, 4.5 mm], [36 mm, 9.5 mm, 4.5 mm]], d: 2.2 mm, bend: 1.2 mm)
+  board_plus_2 = tube(along: [[16 mm, 9.5 mm, 4.5 mm], [13.6 mm, 9.5 mm, 4.5 mm], [13.6 mm, 14.2 mm, 6 mm], [25.8 mm, 14.2 mm, 10 mm], [25.8 mm, 15.2 mm, 14 mm], [25.8 mm, 26.4 mm, 19.1 mm]], d: 2.2 mm, bend: 1.2 mm)
+  board_minus = tube(along: [[50.1 mm, 22.5 mm, 9.3 mm], [50.1 mm, 14.9 mm, 10.4 mm], [31.8 mm, 14.9 mm, 11 mm], [31.8 mm, 15.2 mm, 14 mm], [31.8 mm, 26.4 mm, 19.1 mm]], d: 2.2 mm, bend: 1.2 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

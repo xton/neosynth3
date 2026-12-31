@@ -1,0 +1,62 @@
+partdown 3
+part "Battery lid" {
+  material "PETG"
+  color "#d96a34"
+  made by print(walls: 4, infill: 100)
+  warning "Print it in flame-rated (UL94 V-0) PETG, because it surrounds the battery"
+  // Closes the battery bay on the bottom, and keeps the pouch apart from the board's solder. x and y are the case's own
+  // The battery bay, drawn whole. The bottom has its walls up to 8 mm, and the lid has the rest
+  sketch bay_side on yz(-53 mm) { bay = polygon([[16.4 mm, 0], [80.2 mm, 0], [80.2 mm, 14.4 mm], [79.8 mm, 14.8 mm], [20.3 mm, 14.8 mm], [16.4 mm, 13 mm]]) }
+  bay = extrude(bay_side, 97.4 mm)
+  sketch plug_bay_plan on xy { box = rect(16.3 mm, 51.7 mm, center: [52.15 mm, 42.25 mm]) }
+  plug_bay = extrude(plug_bay_plan, 13 mm)
+  sketch pack_room_side on yz(42.9 mm) { room = polygon([[17.8 mm, -1 mm], [79.3 mm, -1 mm], [79 mm, 12.6 mm], [78.2 mm, 13.4 mm], [20.8 mm, 13.4 mm], [17.8 mm, 12.2 mm]]) }
+  pack_room = cut(pack_room_side, depth: 94.4 mm)
+  sketch plug_room_plan on xy(12 mm) { room = rect(15 mm, 48.9 mm, center: [51.8 mm, 42.25 mm]) }
+  plug_room = cut(plug_room_plan, depth: 12 mm - -1 mm)
+  // The leads' way from the pack to the plug, and the board leads' way out at the front
+  sketch lead_way_plan on yz(46 mm) { way = rect(22 mm, 10 mm - -1 mm, center: [48.7 mm, (10 mm + -1 mm) / 2]) }
+  lead_way = cut(lead_way_plan, depth: 4 mm)
+  frame out_face = place(origin: [0, 19.4 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch out_plan on out_face { way = rect(9.6 mm, 5.4 mm, center: [-52.6 mm, 9.2 mm], corner: 1 mm) }
+  out_way = cut(out_plan, depth: 6 mm)
+  sketch low_plan on xy(8 mm) { off = rect(130 mm, 90 mm, center: [0, 48 mm]) }
+  low_off = cut(low_plan, depth: 20 mm)
+  // Cradle that keeps the joined plug from working loose. Notches let the leads through
+  sketch cradle_plan on xy(12.4 mm) {
+    ends = rect(13 mm, 1.8 mm, center: [52.6 mm, 21.5 mm]) + rect(13 mm, 1.8 mm, center: [52.6 mm, 50.9 mm])
+    sides = repeat(rect(1.2 mm, 5 mm), at: [[46.7 mm, 24.9 mm], [58.5 mm, 24.9 mm], [46.7 mm, 47.5 mm], [58.5 mm, 47.5 mm]])
+  }
+  cradle = extrude(cradle_plan, 5.4 mm, down: true)
+  sketch cradle_notch_plan on xy(11.3 mm) { notches = repeat(rect(4 mm, 4 mm), at: [[50.1 mm, 21.5 mm], [55.1 mm, 21.5 mm], [50.1 mm, 50.9 mm], [55.1 mm, 50.9 mm]]) }
+  cradle_notches = cut(cradle_notch_plan, depth: 10 mm)
+  // Ears for its five screws, low enough to pass under the board
+  let lid_pts = [[-20 mm, 12.7 mm], [8 mm, 12.7 mm], [-57 mm, 16.7 mm], [48.2 mm, 71.9 mm], [-57 mm, 50 mm]]
+  sketch ear_plan on xy(8 mm) { ears = repeat(circle(d: 7.2 mm), at: lid_pts) + rect(7.2 mm, 5 mm, center: [-20 mm, 14.4 mm]) + rect(7.2 mm, 5 mm, center: [8 mm, 14.4 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 16.7 mm]) + rect(5 mm, 7.2 mm, center: [45.9 mm, 71.9 mm]) + rect(4.6 mm, 7.2 mm, center: [-54.7 mm, 50 mm]) }
+  ears = extrude(ear_plan, 2 mm)
+  // Buttresses from the ears up the lid's walls
+  sketch butt_plan on xy(9 mm) { butts = repeat(rect(1.4 mm, 3.6 mm), at: [[-23 mm, 14.8 mm], [-17 mm, 14.8 mm], [5 mm, 14.8 mm], [11 mm, 14.8 mm]]) }
+  butts = extrude(butt_plan, 3 mm)
+  sketch butt_4_plan on xy(9 mm) { butt = rect(1.9 mm, 7.2 mm, center: [44.35 mm, 71.9 mm]) }
+  butt_4 = extrude(butt_4_plan, 4.5 mm)
+  sketch ear_hole_plan on xy(12 mm) { holes = repeat(circle(d: 2.9 mm), at: lid_pts) }
+  ear_holes = cut(ear_hole_plan, depth: 10 mm)
+  // Ribs on the roof, in the space under the circuit board
+  sketch rib_side on yz(-0.5 mm) { rib = polygon([[22 mm, 14 mm], [22 mm, 15.2 mm], [30 mm, 18.8 mm], [77.8 mm, 18.8 mm], [77.8 mm, 14 mm]]) }
+  rib_0 = extrude(rib_side, 2 mm)
+  sketch rib_side_2 on yz(12 mm) { rib = polygon([[22 mm, 14 mm], [22 mm, 15.2 mm], [30 mm, 18.8 mm], [77.8 mm, 18.8 mm], [77.8 mm, 14 mm]]) }
+  rib_1 = extrude(rib_side_2, 2 mm)
+  sketch rib_side_3 on yz(19.5 mm) { rib = polygon([[22 mm, 14 mm], [22 mm, 15.2 mm], [30 mm, 18.8 mm], [77.8 mm, 18.8 mm], [77.8 mm, 14 mm]]) }
+  rib_2 = extrude(rib_side_3, 2 mm)
+  sketch rib_side_4 on yz(27.8 mm) { rib = polygon([[22 mm, 14 mm], [22 mm, 15.2 mm], [30 mm, 18.8 mm], [77.8 mm, 18.8 mm], [77.8 mm, 14 mm]]) }
+  rib_3 = extrude(rib_side_4, 2 mm)
+  sketch rib_side_5 on yz(37 mm) { rib = polygon([[22 mm, 14 mm], [22 mm, 15.2 mm], [30 mm, 18.8 mm], [77.8 mm, 18.8 mm], [77.8 mm, 14 mm]]) }
+  rib_4 = extrude(rib_side_5, 2 mm)
+  // Seat for the temperature sensor, on a soft thermal pad that touches the pack.
+  // why: only tape holds it from above, so a swelling pack can lift it
+  sketch sensor_hole_plan on xy(20 mm) { bead = circle(d: 6.6 mm, center: [6 mm, 54.7 mm]) }
+  sensor_hole = cut(sensor_hole_plan, depth: 10 mm)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: on its ribs, so it holds the bed, and the supports stay off the smooth face over the battery
+  frame print_bed = place(origin: [0, 48 mm, 18.8 mm], z: [0, 0, 1], x: [1, 0, 0])
+}
