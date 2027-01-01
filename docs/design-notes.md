@@ -58,7 +58,8 @@ should lose no bass.
 
 `case/enclosure/` holds the case. The main choices:
 
-- The Trellis tiles sit lower than the board and connect by wires, so the keys are as low as possible.
+- The Trellis tiles sit lower than the board and connect by wires, so the keys are as low as possible. They are bridged to
+  each other, so only the right one is wired to the board. The board's left-hand fingers are unused.
 - The board, controls and display tilt 25 degrees. This shows the buttons over the knobs and makes room for the battery.
 - The speaker box is a plain upright box that fills the space beside the controls, scooped to clear the left knob. It is
   only as high as its air volume needs.
@@ -112,3 +113,4 @@ Things the firmware must do:
 1. Check the assembled boards before connecting a battery.
 2. Port the firmware.
 3. Measure the real parts listed in `case/enclosure/README.md`, correct the case and print it.
+4. Plan version 2 of the board. The changes so far are in `pcb-v2.md`.

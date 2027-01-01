@@ -64,7 +64,7 @@ button cannot be reached once the case is shut.
    so fix its edges with tape or a little glue. Wire it flat, without a pin header.
 4. Plug in the speaker. Bring the board in from below with its back edge about 10 degrees up, then slide it
    back and screw it down with four 8 mm screws. One goes into the speaker box.
-5. Fit the button pads and Trellis tiles, then the knobs.
+5. Fit the button pads and the bridged pair of Trellis tiles, then the knobs. Lift the pair with both hands, because its joint is weak.
 6. Check the wiring as below. Then, in this order: lay the battery in the bottom, join the plug, fit the lid (the plug is
    under it), and press the fuse into its two clips.
 7. Tape the board's two battery leads flat to its underside, running right from `J_BAT` behind the support pillar. Fold
@@ -90,8 +90,12 @@ along the right side, because the leads still join the halves. Undo the lid's si
   16 mm to fit the clips. Do not leave it out.
 - **Temperature sensor:** remove `R_TS` from the board and connect the TDK sensor in its place. It sits in the hole in the
   lid, on the thermal pad, held by tape. It also joins the two halves, so give its wires the same 90 mm.
-- **Trellis:** five wires per tile, from the fingers on the board's underside. Use 24 AWG or thicker for VIN and GND, which
-  share up to about 2 A.
+- **Trellis, tile to tile:** lay the tiles face down with their edges touching and the logos the same way up. Solder across
+  all five pads at the seam. Close the A0 jumper on one tile only, and never bridge SJ4 to VIN. Check each joint with a
+  meter.
+- **Trellis, tiles to board:** five 50 mm wires from the board's right-hand fingers (seen from the key side) to the right
+  tile, matching names. The left-hand fingers stay empty. Use 24 AWG or thicker, because VIN and GND feed both tiles, up
+  to about 2 A.
 
 ## Strength
 
@@ -100,8 +104,8 @@ Simulated in typical printed PETG, each with at least a 1.5 times margin:
 | Load | Margin |
 |---|---|
 | 15 kg pressing on the buttons / by the left knob, 1 minute | 1.9 / 1.7 |
-| 5 kg pressing below / above the display, 1 minute | 3.8 / 1.5 |
-| 3 kg pushing the speaker box sideways / lifting by it | 7.6 / 6.9 |
+| 5 kg pressing below / above the display, 1 minute | 3.8 / 1.6 |
+| 3 kg pushing the speaker box sideways / lifting by it | 7.7 / 7.1 |
 | 10 kg from the panel onto the speaker box's groove | 2.0 |
 | Battery hitting the bottom / lid in a drop at 250 g | 3.6 / 2.4 |
 | The same, with the battery resting on its three foam strips | 1.6 |

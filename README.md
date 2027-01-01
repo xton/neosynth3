@@ -11,7 +11,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 ## Hardware
 
 - Teensy 4.1, soldered to the back of the board
-- Two Adafruit 3954 NeoTrellis tiles joined to the board edge
+- Two Adafruit 3954 NeoTrellis tiles, soldered to each other and wired to the board
 - One USB-C port for charging and Teensy data
 - Li-ion charging and power path (BQ24074), fuel gauge (MAX17048), two 5 V boosts (TPS61023)
 - Mono speaker: MAX98357A amp and a 2" Dayton DMA58 in a printed sealed box
@@ -28,6 +28,7 @@ Successor to [trellis-synth32](https://github.com/xton/trellis-synth32).
 | `docs/schematic/` | Schematic sheets |
 | `docs/pcb/` | Last known-good routed board, with Gerbers, BOM and placement files |
 | `docs/design-notes.md` | Design decisions, Teensy pin map and what is left to do |
+| `docs/pcb-v2.md` | Changes to make in version 2 of the board |
 | `case/enclosure/` | [Complete case](case/enclosure/README.md), including its own speaker box and button caps |
 | `case/` | Earlier standalone speaker cup and [button cap test panel](case/button_caps/README.md) |
 

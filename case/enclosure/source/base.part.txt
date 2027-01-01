@@ -42,12 +42,15 @@ part "Case" {
   corners = cut(corner_plan, outside: true)
   // Soft edge round the key deck, under the wrists and up both sides
   soft_deck = fillet(edges(near: [0, -68 mm, deck_top]), soft)
-  // Small bevel round the bottom edge. The rim is 1.5 mm thick there, so 0.7 mm stays flat
-  bottom_bevel = chamfer(edges(near: [0, -68 mm, 0]), 0.8 mm)
   sketch hollow_plan on yz(60.7 mm) { hollow = polygon([[-60.7 mm, -1 mm], [back_y - 2.7 mm, -1 mm], meet(76.3 mm, back_y - 2.7 mm), on_board(76.3 mm, 10 mm), [face_y + 2.4 mm, over(face_y + 2.4 mm, 10 mm)], [face_y + 2.4 mm, tile_z + 1.7 mm], [-60.7 mm, tile_z + 1.7 mm]]) }
   hollow = cut(hollow_plan, depth: 121.4 mm)
   // The inside follows the round back corner by the ports, as far as the circuit board's corner leaves room on its way in
   inner_corner = fillet(edges(near: [60.7 mm, back_y - 2.7 mm, 25 mm]), 1.5 mm)
+  // why: the hollow's square back corners cut notches in the rounded rim, so the rim is made whole again before its bevel
+  sketch rim_plan on xy { rim = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: 8 mm) - rect(123.8 mm, back_y + 65 mm, center: [0, (back_y - 68 mm) / 2], corner: 6.5 mm) }
+  rim = extrude(rim_plan, 4.4 mm)
+  // Small bevel round the bottom edge. The rim is 1.5 mm thick there, so 0.7 mm stays flat
+  bottom_bevel = chamfer(edges(near: [0, -68 mm, 0]), 0.8 mm)
   // why: the controls' top edge is level, at the height where the speaker lid's bevel starts, so the one runs on into the other
   sketch crest_plan on xy(90 mm) { crest = rect(80 mm, 30 mm, center: [28 mm, 75 mm]) }
   crest = cut(crest_plan, depth: 90 mm - top_z)
@@ -67,8 +70,6 @@ part "Case" {
     room = box + left + front_left + back_right - lip
   }
   box_room = cut(box_room_plan, depth: 120 mm - deck_top)
-  // The key deck's soft edge runs on round the speaker box's corner, and tapers away under its side. It does the same on the right
-  soft_left = fillet(edges(near: [-63.4 mm, 30 mm, deck_top]), [soft, 2.3 mm, 1.1 mm, 0.3 mm, 0.3 mm], at: [[-63.4 mm, face_y, deck_top], [-63.4 mm, 4.6 mm, deck_top], [-63.4 mm, 6 mm, deck_top], [-63.4 mm, 8 mm, deck_top], [-63.4 mm, back_y - 8 mm, deck_top]], run_on: false)
   // On the right the deck's round edge meets the panel's upright round corner in a neat inner corner, each running on until they meet
   sketch edge_run_plan on xz(-face_y) { edge_run = rect(3.5 mm, soft, center: [62.65 mm, deck_top - soft / 2]) - circle(r: soft, center: [63.4 mm - soft, deck_top - soft]) }
   edge_run = cut(edge_run_plan, depth: soft)
@@ -94,6 +95,19 @@ part "Case" {
   sketch corner_fill_plan on xy(4.4 mm) { fill = rect(8 mm, 8 mm, center: [-59.4 mm, back_y - 4 mm]) - circle(r: 5.3 mm, center: [-55.4 mm, back_y - 8 mm]) }
   corner_fill = extrude(corner_fill_plan, deck_top - 4.4 mm)
   tidy = cut(corner_plan, outside: true)
+  // The key deck's soft edge shrinks to nothing under the speaker box's round front corner, following the box's own curve. It starts from nothing where the box's side begins to curve away, at y = 10 mm
+  // It comes after the tabs, whose tops would poke through it
+  // why: the user wants a plain flat seam where the box meets the case, and one smooth edge from there to the front. A loft is one surface, where two fillets left a step between them
+  sketch taper_0 on xz(-face_y) { bite = rect(soft + 0.5 mm, soft + 0.5 mm, center: [-63.65 mm + soft / 2, deck_top + 0.25 mm - soft / 2]) - circle(r: soft, center: [-63.4 mm + soft, deck_top - soft]) }
+  sketch taper_1 on xz(-3 mm) { bite = rect(2.38 mm + 0.5 mm, 2.38 mm + 0.5 mm, center: [-63.65 mm + 2.38 mm / 2, deck_top + 0.25 mm - 2.38 mm / 2]) - circle(r: 2.38 mm, center: [-63.4 mm + 2.38 mm, deck_top - 2.38 mm]) }
+  sketch taper_2 on xz(-4 mm) { bite = rect(2.05 mm + 0.5 mm, 2.05 mm + 0.5 mm, center: [-63.65 mm + 2.05 mm / 2, deck_top + 0.25 mm - 2.05 mm / 2]) - circle(r: 2.05 mm, center: [-63.4 mm + 2.05 mm, deck_top - 2.05 mm]) }
+  sketch taper_3 on xz(-5 mm) { bite = rect(1.55 mm + 0.5 mm, 1.55 mm + 0.5 mm, center: [-63.65 mm + 1.55 mm / 2, deck_top + 0.25 mm - 1.55 mm / 2]) - circle(r: 1.55 mm, center: [-63.4 mm + 1.55 mm, deck_top - 1.55 mm]) }
+  sketch taper_4 on xz(-6 mm) { bite = rect(0.98 mm + 0.5 mm, 0.98 mm + 0.5 mm, center: [-63.65 mm + 0.98 mm / 2, deck_top + 0.25 mm - 0.98 mm / 2]) - circle(r: 0.98 mm, center: [-63.4 mm + 0.98 mm, deck_top - 0.98 mm]) }
+  sketch taper_5 on xz(-7 mm) { bite = rect(0.52 mm + 0.5 mm, 0.52 mm + 0.5 mm, center: [-63.65 mm + 0.52 mm / 2, deck_top + 0.25 mm - 0.52 mm / 2]) - circle(r: 0.52 mm, center: [-63.4 mm + 0.52 mm, deck_top - 0.52 mm]) }
+  sketch taper_6 on xz(-8 mm) { bite = rect(0.2 mm + 0.5 mm, 0.2 mm + 0.5 mm, center: [-63.65 mm + 0.2 mm / 2, deck_top + 0.25 mm - 0.2 mm / 2]) - circle(r: 0.2 mm, center: [-63.4 mm + 0.2 mm, deck_top - 0.2 mm]) }
+  sketch taper_7 on xz(-9 mm) { bite = rect(0.05 mm + 0.5 mm, 0.05 mm + 0.5 mm, center: [-63.65 mm + 0.05 mm / 2, deck_top + 0.25 mm - 0.05 mm / 2]) - circle(r: 0.05 mm, center: [-63.4 mm + 0.05 mm, deck_top - 0.05 mm]) }
+  sketch taper_8 on xz(-10 mm) { bite = rect(0.02 mm + 0.5 mm, 0.02 mm + 0.5 mm, center: [-63.65 mm + 0.02 mm / 2, deck_top + 0.25 mm - 0.02 mm / 2]) - circle(r: 0.02 mm, center: [-63.4 mm + 0.02 mm, deck_top - 0.02 mm]) }
+  soft_left = cut(loft: [taper_0, taper_1, taper_2, taper_3, taper_4, taper_5, taper_6, taper_7, taper_8])
   sketch tab_hole_plan on xy(20 mm) { holes = repeat(circle(d: 2.8 mm), at: box_pts) }
   tab_holes = cut(tab_hole_plan, depth: 14 mm)
   // Room for those screws' heads under the tabs
