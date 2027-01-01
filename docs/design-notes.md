@@ -108,6 +108,17 @@ Things the firmware must do:
 - Mute the speaker when headphones are plugged in.
 - Turn on fast charge only when the CC voltages show that the source can supply it.
 
+Sleep mode (planned, needs no board change):
+
+- After a timeout, dim the lights. A little later, turn off the key lights and OLED, mute the amp (pin 14 low), shut down
+  the SGTL5000 over I2C and put the Teensy to sleep.
+- Wake on any key, button or knob press. The tiles signal key presses on pin 22, so turn on their keypad interrupt and the
+  Teensy's pull-up on that pin. Ignore the press that wakes it, so it does not also play a note.
+- Stay awake while a loop is playing or USB is connected. Sleeping would probably drop the USB connection.
+- Expect very roughly 3 to 7 days asleep on a full charge. This is a guess from typical part figures. Most of the drain is
+  the key lights, which draw a little even when dark. Measure it on a real board. The slide switch is still the way to
+  store the synth.
+
 ## What is left
 
 1. Check the assembled boards before connecting a battery.

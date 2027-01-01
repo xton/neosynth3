@@ -17,6 +17,7 @@ Reverse polarity protection matters most: today, one swapped wire could destroy 
 | Add a 2-pin plug for the battery's temperature sensor, and correct its range | Version 1 means removing a tiny resistor and soldering wires in its place. It also allows charging down to about 5 °C, but the battery's minimum is 10 °C | Do first |
 | Raise the power limit | The charger chip is rated for 4.5 A from the battery, but peak draw is estimated at 5 A. Firmware has to hold it down | Worth doing |
 | Charge faster | A full charge takes about 8 hours at 0.9 A, close to the charger's 9-hour safety timer. Check the battery's limit and the heat first | Worth doing |
+| Add a power cutoff for the key tiles, used in sleep mode | The 32 key lights may draw 15 to 30 mA in total even when dark, which would limit sleep to days. With the tiles off, only the four buttons and the knobs could wake the synth. Measure version 1 first | Optional |
 
 The usual one-transistor protection circuit may not be enough here. With USB plugged in, the charger's own voltage can switch the transistor on and connect a backwards battery anyway. The circuit must block that case too.
 
