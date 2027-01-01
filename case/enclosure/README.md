@@ -50,16 +50,20 @@ The battery, fuse, sensor and XT30 pair are in the [main README](../../README.md
 
 ## Assembly
 
+Wire everything and test it on the bench first (see [Wiring](#wiring)). Load the firmware then too, because the Teensy's
+button cannot be reached once the case is shut.
+
 1. Melt the six inserts into the bottom. Stick the three long foam pieces inside the lid, running front to back.
    Measured from the inside wall at the speaker end, they start at 2.5, 25.5 and 66 mm. Do not put one at the plug end,
    because that overloads the lid in a drop. Stack the three short pieces on the floor under the plug.
    Trim the solder joints under the circuit board to about 1 mm.
-2. Turn the case upside down. Drop in the four caps, then the display. Nothing in the case holds the display, so fix its
-   edges with tape or a little glue. Wire it flat, without a pin header.
-3. Join the speaker's wires to the board first, with some slack, and seal the wire hole with glue. Lower the speaker box in
-   about 2 mm to the left, slide it right onto the case's tongue, and fix it with the three 10 mm screws.
-4. Bring the board in from below with its back edge about 10 degrees up, then slide it back and screw it down with four
-   8 mm screws. One goes into the speaker box.
+2. Solder the speaker's cable on, thread it out through the speaker box's wire hole and seal the hole with glue.
+   Fix the speaker and grille with the four M3 screws. Lower the box in about 2 mm to the left, with the cable inside the
+   case. Slide it right onto the case's tongue, and fix it with the three 10 mm screws.
+3. Turn the case upside down on a towel. Drop in the four caps, then the display. Nothing in the case holds the display,
+   so fix its edges with tape or a little glue. Wire it flat, without a pin header.
+4. Plug in the speaker. Bring the board in from below with its back edge about 10 degrees up, then slide it
+   back and screw it down with four 8 mm screws. One goes into the speaker box.
 5. Fit the button pads and Trellis tiles, then the knobs.
 6. Check the wiring as below. Then, in this order: lay the battery in the bottom, join the plug, fit the lid (the plug is
    under it), and press the fuse into its two clips.
@@ -96,17 +100,17 @@ Simulated in typical printed PETG, each with at least a 1.5 times margin:
 | Load | Margin |
 |---|---|
 | 15 kg pressing on the buttons / by the left knob, 1 minute | 1.9 / 1.7 |
-| 5 kg pressing below / above the display, 1 minute | 3.7 / 1.6 |
+| 5 kg pressing below / above the display, 1 minute | 3.8 / 1.5 |
 | 3 kg pushing the speaker box sideways / lifting by it | 7.6 / 6.9 |
 | 10 kg from the panel onto the speaker box's groove | 2.0 |
-| Battery hitting the bottom / lid in a drop at 250 g | 3.3 / 2.4 |
+| Battery hitting the bottom / lid in a drop at 250 g | 3.6 / 2.4 |
 | The same, with the battery resting on its three foam strips | 1.6 |
 | The same, sideways: weakest wall of the bottom / lid | 1.7 / 1.9 |
 
 250 g is about a 0.75 m fall that stops in 3 mm. A harder floor or a higher fall can be worse.
 
 - **Do not lean on the display's frame.** It is only meant for thumbs. Scaled up to a 15 kg lean, the margin
-  would be about 1.2 below the display and 0.5 above it, where it would probably break.
+  would be about 1.3 below the display and 0.5 above it, where it would probably break.
 - These are estimates for single parts. They leave out the screws, hard knocks, heat and poor prints. With weak layers,
   most of the margins would fall below 1.
 

@@ -32,25 +32,29 @@ part "Case" {
   let over = formula(y, w, is: board_z + (y - board_y + w * s) / c * s + w * c)
   // The board's own axes, w above its front face
   let top_z = tower_top - 2 mm
+  // why: the user wants one size. The case's upright outer corners are 8 mm, its bottom bevel is 0.8 mm, and its other soft edges are this. The speaker box keeps its own
+  let soft = 2.5 mm
 
   // why: the user wants few seams, so the walls, key deck and control panel are one piece, and everything goes in from below
   sketch side_plan on yz(-63.4 mm) { side = polygon([[-68 mm, 0], [back_y, 0], meet(79 mm, back_y), on_board(79 mm, 13 mm), [face_y, over(face_y, 13 mm)], [face_y, deck_top], [-68 mm, deck_top]]) }
   body = extrude(side_plan, 126.8 mm)
-  sketch corner_plan on xy(120 mm) { outline = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: [8 mm, 8 mm, 4 mm, 8 mm]) }
+  sketch corner_plan on xy(120 mm) { outline = rect(126.8 mm, back_y + 68 mm, center: [0, (back_y - 68 mm) / 2], corner: 8 mm) }
   corners = cut(corner_plan, outside: true)
   // Soft edge round the key deck, under the wrists and up both sides
-  soft_deck = fillet(edges(near: [0, -68 mm, deck_top]), 2 mm)
+  soft_deck = fillet(edges(near: [0, -68 mm, deck_top]), soft)
   // Small bevel round the bottom edge. The rim is 1.5 mm thick there, so 0.7 mm stays flat
   bottom_bevel = chamfer(edges(near: [0, -68 mm, 0]), 0.8 mm)
   sketch hollow_plan on yz(60.7 mm) { hollow = polygon([[-60.7 mm, -1 mm], [back_y - 2.7 mm, -1 mm], meet(76.3 mm, back_y - 2.7 mm), on_board(76.3 mm, 10 mm), [face_y + 2.4 mm, over(face_y + 2.4 mm, 10 mm)], [face_y + 2.4 mm, tile_z + 1.7 mm], [-60.7 mm, tile_z + 1.7 mm]]) }
   hollow = cut(hollow_plan, depth: 121.4 mm)
+  // The inside follows the round back corner by the ports, as far as the circuit board's corner leaves room on its way in
+  inner_corner = fillet(edges(near: [60.7 mm, back_y - 2.7 mm, 25 mm]), 1.5 mm)
   // why: the controls' top edge is level, at the height where the speaker lid's bevel starts, so the one runs on into the other
   sketch crest_plan on xy(90 mm) { crest = rect(80 mm, 30 mm, center: [28 mm, 75 mm]) }
   crest = cut(crest_plan, depth: 90 mm - top_z)
-  sketch face_corner_plan on xy(100 mm) { corner = rect(5 mm, 5 mm, center: [61.9 mm, face_y + 1.5 mm]) - circle(r: 4 mm, center: [59.4 mm, face_y + 4 mm]) }
+  sketch face_corner_plan on xy(100 mm) { corner = rect(3.5 mm, 3.5 mm, center: [62.65 mm, face_y + 0.75 mm]) - circle(r: 2.5 mm, center: [60.9 mm, face_y + 2.5 mm]) }
   face_corner = cut(face_corner_plan, depth: 100 mm - deck_top)
   let crest_y = board_y + 79 mm * c - (top_z - board_z - 79 mm * s) / c * s
-  soft_face = fillet(edges(near: [30 mm, face_y, over(face_y, 13 mm)]) + edges(near: [63.4 mm, on_board(40 mm, 13 mm)[0], on_board(40 mm, 13 mm)[1]]) + edges(near: [30 mm, crest_y, top_z]) + edges(near: [63.4 mm, crest_y - 1.5 mm, top_z]) + edges(near: [63.4 mm, crest_y + 1.2 mm, top_z - 2.5 mm]), 2.5 mm)
+  soft_face = fillet(edges(near: [30 mm, face_y, over(face_y, 13 mm)]) + edges(near: [63.4 mm, on_board(40 mm, 13 mm)[0], on_board(40 mm, 13 mm)[1]]) + edges(near: [30 mm, crest_y, top_z]) + edges(near: [63.4 mm, crest_y - 1.5 mm, top_z]) + edges(near: [63.4 mm, crest_y + 1.2 mm, top_z - 2.5 mm]), soft)
 
   // Low under the speaker box, with a level rim that the box stands on. A narrow lip runs on under the box's front right wall
   sketch box_room_plan on xy(120 mm) {
@@ -64,14 +68,18 @@ part "Case" {
   }
   box_room = cut(box_room_plan, depth: 120 mm - deck_top)
   // The key deck's soft edge runs on round the speaker box's corner, and tapers away under its side. It does the same on the right
-  soft_left = fillet(edges(near: [-63.4 mm, 30 mm, deck_top]), [2 mm, 1.9 mm, 0.9 mm, 0.3 mm, 0.3 mm], at: [[-63.4 mm, face_y, deck_top], [-63.4 mm, 4.6 mm, deck_top], [-63.4 mm, 6 mm, deck_top], [-63.4 mm, 8 mm, deck_top], [-63.4 mm, back_y - 8 mm, deck_top]], run_on: false)
-  soft_right = fillet(edges(near: [63.4 mm, 4 mm, deck_top]), [2 mm, 1.3 mm, 0.4 mm, 0.1 mm], at: [[63.4 mm, face_y, deck_top], [63.4 mm, 2.9 mm, deck_top], [63.4 mm, 4.2 mm, deck_top], [63.4 mm, face_y + 4 mm, deck_top]], run_on: false)
+  soft_left = fillet(edges(near: [-63.4 mm, 30 mm, deck_top]), [soft, 2.3 mm, 1.1 mm, 0.3 mm, 0.3 mm], at: [[-63.4 mm, face_y, deck_top], [-63.4 mm, 4.6 mm, deck_top], [-63.4 mm, 6 mm, deck_top], [-63.4 mm, 8 mm, deck_top], [-63.4 mm, back_y - 8 mm, deck_top]], run_on: false)
+  // On the right the deck's round edge meets the panel's upright round corner in a neat inner corner, each running on until they meet
+  sketch edge_run_plan on xz(-face_y) { edge_run = rect(3.5 mm, soft, center: [62.65 mm, deck_top - soft / 2]) - circle(r: soft, center: [63.4 mm - soft, deck_top - soft]) }
+  edge_run = cut(edge_run_plan, depth: soft)
+  sketch corner_run_plan on xy(deck_top - soft - 0.5 mm) { corner_run = circle(r: soft, center: [63.4 mm - soft, face_y + soft]) + rect(2 * soft, soft, center: [63.4 mm - soft, face_y + 1.5 * soft]) }
+  corner_run = extrude(corner_run_plan, soft + 0.5 mm)
   // rough: keys are 10 mm square and 11.5 mm tall over a 1.5 mm sheet, from the shop's listing
   sketch key_plan on xy(deck_top + 1 mm) { keys = repeat(rect(11 mm, 11 mm, corner: 1.8 mm), at: grid(center: [0, -30 mm], count: [8, 4], step: [15 mm, 15 mm])) }
   key_openings = cut(key_plan, depth: 6 mm)
 
   // The bottom sits in this step, so its seam only shows underneath
-  sketch step_plan on xy(2.35 mm) { step = rect(123.8 mm, back_y + 65 mm, center: [0, (back_y - 68 mm) / 2], corner: [6.5 mm, 6.5 mm, 2.5 mm, 6.5 mm]) }
+  sketch step_plan on xy(2.35 mm) { step = rect(123.8 mm, back_y + 65 mm, center: [0, (back_y - 68 mm) / 2], corner: 6.5 mm) }
   bottom_step = cut(step_plan, depth: 5 mm)
   // Thinner behind the battery, for the battery tray's own back wall
   sketch bay_plan on xy(15.2 mm) { bay = rect(101 mm, 6 mm, center: [-3.9 mm, back_y - 4.5 mm]) }
@@ -144,10 +152,21 @@ part "Case" {
   sketch shaft_plan on on_face_1 { shafts = repeat(slot(from: [0, 13.4 mm], to: [0, 15 mm], width: 9 mm), at: [[14 mm, 0], [44 mm, 0]]) }
   shafts = cut(shaft_plan, depth: 3.5 mm)
 
+  // Stiffening strip behind the display's glass, under the panel's top edge
+  sketch brow_plan on on_face_2 { brow = rect(62.55 mm, 3 mm, center: [29.225 mm, 76.4 mm]) }
+  brow = extrude(brow_plan, 1.4 mm, down: true)
   // Tongue along the panel's left edge. It slides into a groove in the speaker box, so each holds the other
   frame tongue_face = place(origin: [0, on_board(0, 12.8 mm)[0], on_board(0, 12.8 mm)[1]], z: [0, -s, c], x: [1, 0, 0])
-  sketch tongue_plan on tongue_face { tongue = polygon([[-3.75 mm, 29.75 mm], [-0.5 mm, 28 mm], [-0.5 mm, 75.4 mm], [-3.05 mm, 75.4 mm], [-3.05 mm, 57 mm], [-3.75 mm, 56.25 mm]]) }
+  sketch tongue_plan on tongue_face { tongue = polygon([[-3.75 mm, 29.75 mm], [-0.5 mm, 28 mm], [-0.5 mm, 75.7 mm], [-3.05 mm, 75.7 mm], [-3.05 mm, 57 mm], [-3.75 mm, 56.25 mm]]) }
   tongue = extrude(tongue_plan, 1.6 mm, down: true)
+  // Thicker root at its back end, in the gap beside the speaker box, where a thumb above the display pulls hardest
+  frame root_face = place(origin: [0, on_board(62 mm, 0)[0], on_board(62 mm, 0)[1]], z: [0, c, s], x: [1, 0, 0])
+  sketch root_plan on root_face { root = polygon([[-1.2 mm, -10.9 mm], [-2.2 mm, -10.9 mm], [-2.2 mm, -12.7 mm], [-1.2 mm, -12.7 mm]]) }
+  tongue_root = extrude(root_plan, 14.2 mm)
+  // Lower still behind the display's glass
+  frame root_end_face = place(origin: [0, on_board(74.9 mm, 0)[0], on_board(74.9 mm, 0)[1]], z: [0, c, s], x: [1, 0, 0])
+  sketch root_end_plan on root_end_face { root_end = polygon([[-1.2 mm, -10.1 mm], [-2.05 mm, -10.1 mm], [-2.2 mm, -10.4 mm], [-2.2 mm, -12.7 mm], [-1.2 mm, -12.7 mm]]) }
+  root_end = extrude(root_end_plan, 1.3 mm)
   // Its front end is thicker, for a hand by the left knob
   sketch tongue_front_plan on tongue_face { front = polygon([[-3.75 mm, 27 mm], [-0.5 mm, 26 mm], [-0.5 mm, 36 mm], [-3.75 mm, 36 mm]]) }
   tongue_front = extrude(tongue_front_plan, 4.8 mm, down: true)
@@ -155,8 +174,8 @@ part "Case" {
   sketch hook_plan on xy(15.3 mm) { hook = polygon([[-6.6 mm, 78.6 mm], [-2.05 mm, 78.6 mm], [-2.05 mm, 80 mm], [-6.6 mm, 80 mm]]) }
   hook = extrude(hook_plan, 27.5 mm)
   // Thicker back wall below the circuit board, so it doesn't tip forward
-  sketch pad_side on yz(-2.05 mm) { pad = polygon([[78.2 mm, 15.2 mm], [80 mm, 15.2 mm], [80 mm, 41 mm], [79.3 mm, 41 mm], [78.2 mm, 39 mm]]) }
-  back_pad = extrude(pad_side, 62.8 mm)
+  sketch pad_side on yz(-2.05 mm) { pad = polygon([[78.2 mm, 15.2 mm], [80 mm, 15.2 mm], [80 mm, 41 mm], [79.3 mm, 41 mm], [77 mm, 37 mm], [77 mm, 24 mm], [78.2 mm, 21.5 mm]]) }
+  back_pad = extrude(pad_side, 59 mm)
   // M2.5 screw holes in the board posts and the rear tenons
   sketch m25_plan on on_face_4 { holes = repeat(circle(d: 2.1 mm), at: [[56.5 mm, 6 mm], [56.8 mm, 30.5 mm], [1.2 mm, 29.5 mm]]) }
   board_screws = cut(m25_plan, depth: 9 mm)
@@ -185,8 +204,12 @@ part "Case" {
     charge_light = circle(d: 2 mm, center: [-25.5 mm, 0.6 mm])
   }
   ports = cut(port_plan, depth: 3.5 mm)
+  // Dedication on the back. why: this face prints on the bed, so shallow engraved letters come out crisp
+  frame back_face = place(origin: [25.5 mm, back_y, 24 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch dedication_plan on back_face { words = text("For Cat", height: 10 mm, font: bold, at: [0, -4 mm], align: center) }
+  dedication = cut(dedication_plan, depth: 0.6 mm)
   // A dished finger scoop, so a fingertip can reach the small power lever
-  sketch scoop_plan on rear { scoop = rect(14 mm, 9 mm, center: [-40 mm, 0.9 mm], corner: 3 mm) }
+  sketch scoop_plan on rear { scoop = rect(14 mm, 9 mm, center: [-40 mm, 0.9 mm], corner: soft) }
   scoop = cut(scoop_plan, depth: 1.4 mm, draft: 45 deg)
   frame o = place(origin: [0, board_y, board_z], z: [0, -s, c], x: [1, 0, 0])
   frame desk = place(origin: [0, 0, -1.5 mm], z: [0, 0, 1], x: [1, 0, 0])

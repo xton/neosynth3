@@ -3,7 +3,7 @@ part "Encoder shaft" {
   material "Brass" (density: 8500 kg/m3)
   color "#b9bec6"
   bought
-  designation "D shaft of the PEC11R encoder"
+  designation ""
   // 15 mm from the board side of the bushing, as ordered. rough: 1.5 mm flat
   sketch plan on xy(-2.3 mm) { shaft = circle(d: 6 mm) & rect(8 mm, 8 mm, center: [0, -2.5 mm]) }
   shaft = extrude(plan, 10 mm)

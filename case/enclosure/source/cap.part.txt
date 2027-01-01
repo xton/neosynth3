@@ -1,9 +1,9 @@
 partdown 3
 part "Button cap" {
-  material "PLA"
+  material "PETG"
   color "#d96a34"
   made by print(walls: 3, infill: 100)
-  or made by print, material "PETG"
+  or made by print, material "PLA"
 
   // rough: follows the panel gap, which is still a guess
   param gap = 10 mm in 8..20 mm "Panel underside to circuit board"

@@ -5,7 +5,7 @@ part "Screw" {
   bought
   param d = 2.5 mm in 2..3 mm "Diameter"
   param length = 8 mm in 5..20 mm "Length"
-  designation "M{d:mm} x {length:mm} self-tapping screw for plastic, pan head"
+  designation "M{d:mm} x {length:mm} pan head screw: 6 mm ones are machine screws for the inserts, all others are self-tapping for plastic"
   // z = 0 is under the head, and the shank points up
   sketch head_plan on xy { head = circle(d: d * 1.85) }
   head = extrude(head_plan, d * 0.68, down: true)

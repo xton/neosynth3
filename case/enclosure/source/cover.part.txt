@@ -10,7 +10,7 @@ part "Bottom" {
   let s = sin(base.tilt)
   let on_board = formula(v, w, is: [base.board_y + v * c - w * s, base.board_z + v * s + w * c])
   let floor_t = base.floor_t
-  sketch plan on xy { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: [6.25 mm, 6.25 mm, 2.25 mm, 6.25 mm]) }
+  sketch plan on xy { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: 6.25 mm) }
   plate = extrude(plan, floor_t)
   // Ribs under the key tiles, so hard playing doesn't bend them, and low stops behind them
   sketch rib_plan on xy {
@@ -85,7 +85,7 @@ part "Bottom" {
   let screw_pts = [[-45 mm, -62.9 mm], [0, -62.9 mm], [45 mm, -62.9 mm], [0, 5.2 mm], [56 mm, 5.2 mm], [-57 mm, 73.2 mm], [57.2 mm, 71.7 mm]]
   sketch pad_plan on xy { pads = repeat(circle(d: 6.4 mm), at: screw_pts) }
   pads = extrude(pad_plan, 4.2 mm)
-  sketch trim_plan on xy(30 mm) { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: [6.25 mm, 6.25 mm, 2.25 mm, 6.25 mm]) }
+  sketch trim_plan on xy(30 mm) { plate = rect(123.3 mm, base.back_y + 64.5 mm, center: [0, (base.back_y - 68 mm) / 2], corner: 6.25 mm) }
   trim = cut(trim_plan, outside: true)
   sketch hole_plan on xy(10 mm) { holes = repeat(circle(d: 2.8 mm), at: screw_pts) }
   screw_holes = cut(hole_plan, depth: 20 mm)
